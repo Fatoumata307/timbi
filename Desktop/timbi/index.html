@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timbi Moto — Plateforme de Taxis-Motards à Timbi Madina</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- NAVIGATION -->
+  <header class="header">
+    <div class="container nav">
+      <a href="#" class="logo">🏍️ Timbi<span>Moto</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#application">Réserver</a>
+        <a href="#pilote">Phase Pilote</a>
+        <a href="#avantages">Avantages</a>
+        <a href="#avis">Avis</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="connexion.php" class="btn btn-outline btn-sm">Connexion</a>
+        <a href="inscription.php" class="btn btn-primary btn-sm">Inscription</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="badge">Phase Pilote • Sous-préfecture de Timbi Madina</span>
+        <h1>Modernisons le transport local en <span>quelques clics</span></h1>
+        <p>
+          La première plateforme numérique reliant instantanément les habitants,
+          commerçants et élèves aux taxis-motards identifiés de Timbi Madina.
+        </p>
+        <div class="hero-buttons">
+          <a href="#application" class="btn btn-primary">Lancer une course</a>
+          <a href="#pilote" class="btn btn-secondary">Voir le plan 12 mois</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong class="counter" data-target="50">0</strong><span>Motards ciblés</span></div>
+          <div><strong class="counter" data-target="500">0</strong><span>Utilisateurs actifs</span></div>
+          <div><strong class="counter" data-target="20">0</strong><span>Courses / jour</span></div>
+        </div>
+      </div>
+
+      <!-- Aperçu dynamique type app mobile -->
+      <div class="hero-card">
+        <div class="phone-mockup">
+          <div class="phone-top">
+            <span>● En direct</span>
+            <span>Timbi Madina</span>
+          </div>
+          <div class="mini-map">
+            <div class="map-grid"></div>
+            <div class="pin pin-user" title="Votre position">📍</div>
+            <div class="pin pin-moto moto-1">🏍️</div>
+            <div class="pin pin-moto moto-2">🏍️</div>
+            <div class="pin pin-moto moto-3">🏍️</div>
+            <div class="radar-pulse"></div>
+          </div>
+          <div class="phone-status">
+            <strong>3 taxis-motards à proximité</strong>
+            <small>Temps d'attente moyen : ~3 min</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLICATION INTERACTIVE (PASSAGER / CONDUCTEUR) -->
+  <section id="application" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Simulateur d'application en direct</h2>
+        <p>Basculez entre l'espace <strong>Passager</strong> et l'espace <strong>Conducteur</strong> pour tester le
+          fonctionnement.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="passager">👤 Espace Passager</button>
+        <button class="tab-btn" data-tab="conducteur">🏍️ Espace Conducteur</button>
+      </div>
+
+      <!-- ONGLET PASSAGER -->
+      <div class="tab-content active" id="tab-passager">
+        <div class="app-grid">
+          <form id="courseForm" class="card">
+            <h3>Commander une course</h3>
+            <label for="depart">Point de départ</label>
+            <select id="depart" required>
+              <option value="Marché Central">Marché Central</option>
+              <option value="Gare Routière">Gare Routière</option>
+              <option value="Lycée / Collège">Lycée / Collège</option>
+              <option value="Sous-préfecture">Sous-préfecture</option>
+              <option value="Centre de Santé">Centre de Santé</option>
+            </select>
+
+            <label for="destination">Destination</label>
+            <select id="destination" required>
+              <option value="Gare Routière">Gare Routière</option>
+              <option value="Marché Central">Marché Central</option>
+              <option value="Quartier Périphérique">Quartier Périphérique</option>
+              <option value="Lycée / Collège">Lycée / Collège</option>
+              <option value="Sous-préfecture">Sous-préfecture</option>
+            </select>
+
+            <label for="telephone">Numéro de téléphone (SMS confirmation)</label>
+            <input type="tel" id="telephone" placeholder="Ex : 620 00 00 00" required>
+
+            <div class="price-box">
+              <div>
+                <small>Distance estimée</small>
+                <strong id="distanceAffiche">2,4 km</strong>
+              </div>
+              <div>
+                <small>Tarif transparent</small>
+                <strong id="tarifAffiche" class="accent">5 000 GNF</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Rechercher un taxi-motard</button>
+          </form>
+
+          <!-- SUIVI DE COURSE EN TEMPS RÉEL -->
+          <div class="card tracking-panel">
+            <h3>Suivi de votre course</h3>
+            <div id="trackingIdle" class="tracking-idle">
+              <div class="idle-icon">🗺️</div>
+              <p>Choisissez un départ et une destination puis lancez une recherche pour simuler l'attribution d'un
+                conducteur.</p>
+            </div>
+
+            <div id="trackingActive" class="tracking-active hidden">
+              <div class="status-pill" id="statusPill">Recherche d'un conducteur...</div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+
+              <div class="driver-card" id="driverCard">
+                <div class="driver-avatar">MD</div>
+                <div>
+                  <strong id="driverName">Mamadou Diallo</strong>
+                  <small id="driverInfo">Moto TVS • Plaque TM-204 • ★ 4.9</small>
+                </div>
+                <a href="https://wa.me/224000000000" target="_blank" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+              </div>
+
+              <div class="trip-summary">
+                <p><strong>Trajet :</strong> <span id="tripRoute"></span></p>
+                <p><strong>Prix :</strong> <span id="tripPrice"></span></p>
+                <p><strong>Commission plateforme (10%) :</strong> <span id="tripFee"></span></p>
+              </div>
+
+              <button id="cancelCourseBtn" class="btn btn-danger btn-sm">Annuler / Nouvelle course</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET CONDUCTEUR -->
+      <div class="tab-content" id="tab-conducteur">
+        <div class="app-grid">
+          <div class="card">
+            <div class="driver-header">
+              <div>
+                <h3>Tableau de bord Motard</h3>
+                <small>Statut actuel : <strong id="driverStatusText" class="text-green">En ligne</strong></small>
+              </div>
+              <button id="toggleOnlineBtn" class="btn btn-outline btn-sm">Passer hors ligne</button>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-box">
+                <small>Courses aujourd'hui</small>
+                <strong id="kpiRides">4</strong>
+              </div>
+              <div class="kpi-box">
+                <small>Gains nets</small>
+                <strong id="kpiEarnings">22 500 GNF</strong>
+              </div>
+              <div class="kpi-box">
+                <small>Note moyenne</small>
+                <strong>★ 4.8</strong>
+              </div>
+            </div>
+
+            <h4 class="sub-title">Demandes disponibles autour de vous</h4>
+            <div id="requestsList" class="requests-list">
+              <!-- Rempli dynamiquement en JS -->
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Revenus & Abonnement</h3>
+            <p class="muted">Modèle économique transparent pour les conducteurs partenaires :</p>
+            <ul class="check-list">
+              <li><strong>Commission :</strong> 10% par course réalisée</li>
+              <li><strong>Abonnement mensuel :</strong> accès prioritaire aux courses</li>
+              <li><strong>Visibilité :</strong> profil vérifié par le syndicat local</li>
+              <li><strong>Paiement flexible :</strong> Espèces, Orange Money, MTN MoMo</li>
+            </ul>
+            <button class="btn btn-primary btn-full" id="simulateBonusBtn">+ Simuler une course reçue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVANTAGES -->
+  <section id="avantages" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Une valeur ajoutée pour toute la sous-préfecture</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card feature">
+          <div class="feature-icon">⚡</div>
+          <h3>Rapidité & Géolocalisation</h3>
+          <p>Fini l'attente prolongée au bord de la route : identifiez le conducteur disponible le plus proche.</p>
+        </div>
+        <div class="card feature">
+          <div class="feature-icon">🛡️</div>
+          <h3>Sécurité & Confiance</h3>
+          <p>Chaque conducteur est enregistré avec les autorités et le syndicat des taxis-motards, et noté après chaque
+            trajet.</p>
+        </div>
+        <div class="card feature">
+          <div class="feature-icon">💼</div>
+          <h3>Impact Économique Local</h3>
+          <p>Revenus plus stables pour les jeunes conducteurs et meilleure organisation du travail au quotidien.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN PHASE PILOTE 12 MOIS -->
+  <section id="pilote" class="section section-dark">
+    <div class="container">
+      <div class="section-header">
+        <h2>Feuille de route — Phase Pilote (12 mois)</h2>
+        <p>Un déploiement progressif ancré avec les acteurs locaux (syndicat, opérateurs, autorités).</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="time-badge">Mois 1 – 2</span>
+          <h3>Développement & Partenariats</h3>
+          <p>Conception de l'application et signature des accords avec les autorités locales et le syndicat.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time-badge">Mois 3 – 4</span>
+          <h3>Recrutement</h3>
+          <p>Enrôlement et vérification des 50 premiers taxis-motards partenaires à Timbi Madina.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time-badge">Mois 5</span>
+          <h3>Lancement officiel</h3>
+          <p>Campagne WhatsApp, Facebook et affichage dans les marchés et gares routières.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="time-badge">Mois 6 – 12</span>
+          <h3>Croissance & Suivi</h3>
+          <p>Atteindre 500 utilisateurs actifs et au moins 20 courses/jour avec ajustement continu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVIS & NOTATION INTERACTIVE -->
+  <section id="avis" class="section">
+    <div class="container app-grid">
+      <div class="card">
+        <h3>Noter un conducteur</h3>
+        <form id="reviewForm">
+          <label for="reviewerName">Votre nom</label>
+          <input type="text" id="reviewerName" placeholder="Ex : Aïssatou B." required>
+
+          <label>Votre note</label>
+          <div class="star-picker" id="starPicker">
+            <span data-value="1">★</span>
+            <span data-value="2">★</span>
+            <span data-value="3">★</span>
+            <span data-value="4">★</span>
+            <span data-value="5" class="selected">★</span>
+          </div>
+
+          <label for="reviewComment">Commentaire</label>
+          <textarea id="reviewComment" rows="3" placeholder="Ex : Conducteur ponctuel et prudent..."
+            required></textarea>
+
+          <button type="submit" class="btn btn-primary btn-full">Publier l'avis</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Derniers retours clients</h3>
+        <div id="reviewsList" class="reviews-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>
+        <h3>🏍️ Timbi<span>Moto</span></h3>
+        <p>Une solution numérique locale pour moderniser le transport rural et créer des opportunités pour les jeunes de
+          Timbi Madina.</p>
+      </div>
+      <a href="https://wa.me/224000000000" target="_blank" class="btn btn-whatsapp">
+        Support WhatsApp
+      </a>
+    </div>
+    <p class="copyright">© 2026 Timbi Moto — Projet Pilote Timbi Madina.</p>
+  </footer>
+
+  <!-- MODALE CONNEXION / INSCRIPTION -->
+  <div class="modal hidden" id="authModal">
+    <div class="modal-box">
+      <button class="modal-close" id="closeAuthBtn">✕</button>
+      <h3>Connexion / Inscription</h3>
+      <p class="muted">Prêt à être relié à votre backend PHP / MySQL.</p>
+      <form id="authForm">
+        <label for="authRole">Je suis :</label>
+        <select id="authRole">
+          <option value="passager">Passager</option>
+          <option value="conducteur">Taxi-motard (Conducteur)</option>
+        </select>
+        <label for="authPhone">Numéro de téléphone</label>
+        <input type="tel" id="authPhone" placeholder="620 00 00 00" required>
+        <label for="authPass">Mot de passe</label>
+        <input type="password" id="authPass" placeholder="••••••••" required>
+        <button type="submit" class="btn btn-primary btn-full">Continuer</button>
+        <p id="authFeedback" class="feedback"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/script.js"></script>
+</body>
+
+</html>
