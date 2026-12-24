@@ -1,31 +1,30 @@
 // =====================================================
-// TIMBI MOTO — APPLICATION DYNAMIQUE (VERCEL + SUPABASE)
+// TIMBI MOTO — APPLICATION DYNAMIQUE 100% AUTONOME (VERCEL)
 // =====================================================
-const SUPABASE_URL = 'https://zcivqrrveoabxiqghyob.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_I7xSrCfsUJYnJxQrz6zgIg_WLlIsbt-';
 
-const isConfigured =
-  Boolean(SUPABASE_URL) &&
-  Boolean(SUPABASE_ANON_KEY) &&
-  SUPABASE_URL !== 'VOTRE_PROJECT_URL' &&
-  SUPABASE_ANON_KEY !== 'VOTRE_ANON_PUBLIC_KEY' &&
-  Boolean(window.supabase);
+const STORAGE_KEYS = {
+  user: 'timbi_user_v2',
+  users: 'timbi_users_v2',
+  courses: 'timbi_courses_v2',
+  reviews: 'timbi_reviews_v2',
+  theme: 'timbi_theme_v2',
+  driverStats: 'timbi_driver_stats_v2',
+};
 
-const supabaseClient = isConfigured
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
+// Synchronisation temps réel entre onglets du navigateur
+const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('timbi_moto_sync') : null;
 
 // =====================================================
-// DONNÉES DE RÉFÉRENCE (TIMBI MADINA)
+// DONNÉES LOCALES DE TIMBI MADINA
 // =====================================================
 const ZONES = {
-  'Centre-ville': { x: 320, y: 190 },
-  'Marché Central': { x: 205, y: 120 },
-  'Gare Routière': { x: 460, y: 125 },
+  'Centre-ville': { x: 320, y: 195 },
+  'Marché Central': { x: 205, y: 122 },
+  'Gare Routière': { x: 468, y: 128 },
   'Sous-préfecture': { x: 320, y: 68 },
-  'Hôpital / Centre de Santé': { x: 130, y: 275 },
-  'Lycée / Collège': { x: 320, y: 315 },
-  'Quartier Périphérique': { x: 520, y: 280 },
+  'Hôpital / Centre de Santé': { x: 130, y: 280 },
+  'Lycée / Collège': { x: 320, y: 320 },
+  'Quartier Périphérique': { x: 520, y: 285 },
 };
 
 const ROUTE_TABLE = {
@@ -53,62 +52,80 @@ const ROUTE_TABLE = {
 };
 
 const DRIVERS_POOL = [
-  { name: 'Mamadou Diallo', initials: 'MD', moto: 'TVS Star HLX', plate: 'TM-204', rating: '4,9', phone: '224620112233' },
-  { name: 'Ibrahima Sow', initials: 'IS', moto: 'Bajaj Boxer', plate: 'TM-118', rating: '4,8', phone: '224621445566' },
-  { name: 'Ousmane Bah', initials: 'OB', moto: 'Haojue 125', plate: 'TM-309', rating: '5,0', phone: '224622778899' },
-  { name: 'Alpha Barry', initials: 'AB', moto: 'TVS Apache', plate: 'TM-412', rating: '4,9', phone: '224623334455' },
+  { name: 'Mamadou Diallo', initials: 'MD', moto: 'TVS Star HLX', plate: 'TM-204', rating: '4,9', eta: '2 min', phone: '224620112233' },
+  { name: 'Ibrahima Sow', initials: 'IS', moto: 'Bajaj Boxer', plate: 'TM-118', rating: '4,8', eta: '3 min', phone: '224621445566' },
+  { name: 'Ousmane Bah', initials: 'OB', moto: 'Haojue 125', plate: 'TM-309', rating: '5,0', eta: '4 min', phone: '224622778899' },
+  { name: 'Alpha Barry', initials: 'AB', moto: 'TVS Apache', plate: 'TM-412', rating: '4,9', eta: '5 min', phone: '224623334455' },
 ];
 
 const DEFAULT_REVIEWS = [
-  { nom_client: 'Mamadou D.', note: 5, commentaire: 'Très pratique pour aller rapidement au marché sans attendre.' },
-  { nom_client: 'Aïssatou B.', note: 5, commentaire: "Interface claire et prix connu d'avance. Je recommande vivement !" },
-  { nom_client: 'Ibrahima S.', note: 4, commentaire: 'Excellente initiative pour organiser les motards de Timbi Madina.' },
+  { nom: 'Mamadou Diallo', note: 5, commentaire: 'Très pratique pour aller rapidement au marché le matin sans attendre.', date: new Date(Date.now() - 86400000).toISOString() },
+  { nom: 'Aïssatou Bah', note: 5, commentaire: "Interface super claire, prix connu d'avance et conducteur ponctuel !", date: new Date(Date.now() - 42000000).toISOString() },
+  { nom: 'Ibrahima Sow', note: 5, commentaire: 'Excellente initiative pour moderniser les taxis-motards de Timbi Madina.', date: new Date(Date.now() - 18000000).toISOString() },
+  { nom: 'Mariama Barry', note: 4, commentaire: 'Casque fourni et trajet très sécurisé jusqu’au lycée.', date: new Date(Date.now() - 7200000).toISOString() },
 ];
 
 const DEFAULT_COURSES = [
-  { id: 'demo-1', depart: 'Marché Central', destination: 'Lycée / Collège', telephone_client: '620 45 12 88', prix: 7000, commission: 700, statut: 'en_attente', date_course: new Date(Date.now() - 4 * 60000).toISOString() },
-  { id: 'demo-2', depart: 'Gare Routière', destination: 'Sous-préfecture', telephone_client: '622 18 90 11', prix: 5500, commission: 550, statut: 'en_attente', date_course: new Date(Date.now() - 9 * 60000).toISOString() },
-  { id: 'demo-3', depart: 'Centre-ville', destination: 'Hôpital / Centre de Santé', telephone_client: '621 77 30 04', prix: 6000, commission: 600, statut: 'terminee', date_course: new Date(Date.now() - 35 * 60000).toISOString() },
+  { id: 'TM-4821', depart: 'Marché Central', destination: 'Lycée / Collège', telephone: '620 45 12 88', service: 'Standard', paiement: 'Espèces', prix: 7000, commission: 700, statut: 'en_attente', date: new Date(Date.now() - 4 * 60000).toISOString() },
+  { id: 'TM-4819', depart: 'Gare Routière', destination: 'Sous-préfecture', telephone: '622 18 90 11', service: 'Express', paiement: 'Orange Money', prix: 7000, commission: 700, statut: 'en_attente', date: new Date(Date.now() - 11 * 60000).toISOString() },
+  { id: 'TM-4815', depart: 'Centre-ville', destination: 'Hôpital / Centre de Santé', telephone: '621 77 30 04', service: 'Standard', paiement: 'MTN MoMo', prix: 6000, commission: 600, statut: 'terminee', date: new Date(Date.now() - 38 * 60000).toISOString() },
+  { id: 'TM-4810', depart: 'Marché Central', destination: 'Quartier Périphérique', telephone: '628 33 19 52', service: 'Colis', paiement: 'Orange Money', prix: 14000, commission: 1400, statut: 'terminee', date: new Date(Date.now() - 95 * 60000).toISOString() },
+];
+
+const TICKER_MESSAGES = [
+  "Mamadou D. vient d'accepter Marché Central → Gare Routière (6 000 GNF)",
+  'Nouveau passager connecté au Centre-ville • Temps moyen : 3 min',
+  'Ibrahima S. a terminé Lycée → Hôpital avec une note de 5 ★',
+  'Ousmane B. est disponible près du Marché Central (Plaque TM-309)',
+  'Paiements Orange Money & MTN MoMo actifs sur tous les trajets',
 ];
 
 // =====================================================
-// ÉTAT DE L'APPLICATION
+// ÉTAT GLOBAL
 // =====================================================
-let supabaseOnline = false;
-let coursesCache = [];
-let reviewsCache = [];
+let courses = loadJSON(STORAGE_KEYS.courses, DEFAULT_COURSES);
+let reviews = loadJSON(STORAGE_KEYS.reviews, DEFAULT_REVIEWS);
+let driverStats = loadJSON(STORAGE_KEYS.driverStats, {
+  ridesToday: 5,
+  earningsToday: 29500,
+  weekly: [24000, 31000, 27500, 34000, 29000, 23000, 29500],
+});
 let selectedService = { type: 'standard', mult: 1, label: 'Standard' };
+let preferredDriverIdx = null;
 let driverOnline = true;
-let driverRidesToday = 4;
-let driverEarningsToday = 22500;
 let activeTracking = null;
 let trackingTimers = [];
+let activeHistoryFilter = 'all';
 
 // =====================================================
-// UTILITAIRES UI
+// UTILITAIRES
 // =====================================================
-let toastTimeout;
-function showToast(message) {
-  const toast = document.getElementById('toast');
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.remove('hidden');
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3600);
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return structuredClone(fallback);
+    const parsed = JSON.parse(raw);
+    return parsed ?? structuredClone(fallback);
+  } catch {
+    return structuredClone(fallback);
+  }
 }
 
-function showMsg(elId, text, type = 'success') {
-  const el = document.getElementById(elId);
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'status-msg ' + type;
+function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (syncChannel) syncChannel.postMessage({ type: 'storage_update', key });
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
 }
 
-function clearMsg(elId) {
-  const el = document.getElementById(elId);
-  if (!el) return;
-  el.textContent = '';
-  el.className = 'status-msg';
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function formatGNF(amount) {
@@ -134,38 +151,58 @@ function getInitials(name) {
     .join('');
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function updateSyncBadge(online) {
-  supabaseOnline = online;
-  const badge = document.getElementById('syncBadge');
-  const text = document.getElementById('syncText');
-  if (!badge || !text) return;
-  if (online) {
-    badge.classList.remove('demo');
-    text.textContent = 'Supabase connecté';
-  } else {
-    badge.classList.add('demo');
-    text.textContent = 'Mode démo local';
-  }
-}
-
-// =====================================================
-// HORLOGE EN DIRECT & MENU MOBILE & SCROLL REVEAL
-// =====================================================
-function updateClock() {
-  const el = document.getElementById('liveClock');
+let toastTimer;
+function showToast(message) {
+  const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  el.textContent = message;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
 }
-updateClock();
-setInterval(updateClock, 15000);
+
+function showMsg(elId, text, type = 'success') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.className = `status-msg ${type}`;
+}
+
+function clearMsg(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = '';
+  el.className = 'status-msg';
+}
+
+// =====================================================
+// THÈME SOMBRE / CLAIR, BARRE DE SCROLL, MENU MOBILE
+// =====================================================
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem(STORAGE_KEYS.theme, theme);
+}
+
+applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
+
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  showToast(next === 'dark' ? 'Mode sombre activé' : 'Mode clair activé');
+});
+
+window.addEventListener(
+  'scroll',
+  () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    document.getElementById('scrollProgress').style.width = `${pct}%`;
+  },
+  { passive: true }
+);
 
 const menuToggle = document.getElementById('menuToggle');
 const navLinks = document.getElementById('navLinks');
@@ -180,7 +217,7 @@ navLinks.querySelectorAll('a').forEach((link) => {
   });
 });
 
-// Animations au défilement
+// Scroll reveal
 const revealObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -190,7 +227,7 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 }
+  { threshold: 0.1 }
 );
 document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
@@ -200,7 +237,7 @@ function animateCounters() {
     const target = Number(counter.dataset.target || 0);
     const suffix = counter.dataset.suffix || '';
     let current = 0;
-    const step = Math.max(1, Math.ceil(target / 35));
+    const step = Math.max(1, Math.ceil(target / 34));
     const timer = setInterval(() => {
       current += step;
       if (current >= target) {
@@ -214,29 +251,54 @@ function animateCounters() {
 }
 animateCounters();
 
+// Horloge & Ticker en direct
+function updateClock() {
+  const el = document.getElementById('liveClock');
+  if (el) el.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+let tickerIdx = 0;
+setInterval(() => {
+  tickerIdx = (tickerIdx + 1) % TICKER_MESSAGES.length;
+  const el = document.getElementById('liveTickerText');
+  if (el) el.textContent = TICKER_MESSAGES[tickerIdx];
+}, 4800);
+
 // =====================================================
 // RADAR HERO INTERACTIF
 // =====================================================
 document.querySelectorAll('.pin-moto').forEach((pin) => {
   pin.addEventListener('click', () => {
+    const idx = Number(pin.dataset.driverIdx);
+    const driver = DRIVERS_POOL[idx];
+    if (!driver) return;
+    preferredDriverIdx = idx;
     document.querySelectorAll('.pin-moto').forEach((p) => p.classList.remove('active'));
     pin.classList.add('active');
-    const driver = pin.dataset.driver;
-    const eta = pin.dataset.eta;
-    const plate = pin.dataset.plate;
-    document.getElementById('radarDriverCount').textContent = `${driver} (${plate})`;
-    document.getElementById('radarDriverDetail').textContent = `Disponible maintenant • Arrivée estimée : ${eta}`;
+    document.getElementById('radarAvatar').textContent = driver.initials;
+    document.getElementById('radarDriverCount').textContent = `${driver.name} • ★ ${driver.rating}`;
+    document.getElementById('radarDriverDetail').textContent = `${driver.moto} (${driver.plate}) • Arrivée ~${driver.eta}`;
   });
 });
 
+document.getElementById('radarQuickBookBtn').addEventListener('click', () => {
+  switchAppTab('passager');
+  document.getElementById('application').scrollIntoView({ behavior: 'smooth' });
+  if (preferredDriverIdx !== null) {
+    showToast(`Conducteur préféré sélectionné : ${DRIVERS_POOL[preferredDriverIdx].name}`);
+  }
+});
+
 // =====================================================
-// ONGLETS PRINCIPAUX (PASSAGER / CONDUCTEUR / HISTORIQUE)
+// ONGLETS APPLICATION & DOCK MOBILE
 // =====================================================
 function switchAppTab(tabName) {
   document.querySelectorAll('.app-tab-btn').forEach((btn) => {
-    const isActive = btn.dataset.appTab === tabName;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-selected', String(isActive));
+    const active = btn.dataset.appTab === tabName;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
   });
   document.querySelectorAll('.app-tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `panel-${tabName}`);
@@ -247,15 +309,21 @@ document.querySelectorAll('.app-tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchAppTab(btn.dataset.appTab));
 });
 
+document.querySelectorAll('[data-dock-tab]').forEach((link) => {
+  link.addEventListener('click', () => switchAppTab(link.dataset.dockTab));
+});
+
 // =====================================================
-// GESTION UTILISATEUR & AUTHENTIFICATION (SUPABASE + LOCAL)
+// AUTHENTIFICATION LOCALE + COMPTES DÉMO 1-CLIC
 // =====================================================
 function getCurrentUser() {
-  try {
-    return JSON.parse(localStorage.getItem('timbi_user') || 'null');
-  } catch {
-    return null;
-  }
+  return loadJSON(STORAGE_KEYS.user, null);
+}
+
+function setCurrentUser(user) {
+  if (user) saveJSON(STORAGE_KEYS.user, user);
+  else localStorage.removeItem(STORAGE_KEYS.user);
+  updateNavUI();
 }
 
 function updateNavUI() {
@@ -269,14 +337,10 @@ function updateNavUI() {
     document.getElementById('userNameLabel').textContent = user.nom;
     document.getElementById('userRoleLabel').textContent = user.role || 'passager';
     document.getElementById('userInitials').textContent = getInitials(user.nom);
-    const telInput = document.getElementById('telClient');
-    if (telInput && !telInput.value && user.telephone) {
-      telInput.value = user.telephone;
-    }
-    const reviewerInput = document.getElementById('reviewerName');
-    if (reviewerInput && !reviewerInput.value && user.nom) {
-      reviewerInput.value = user.nom;
-    }
+    const tel = document.getElementById('telClient');
+    if (tel && !tel.value && user.telephone) tel.value = user.telephone;
+    const rev = document.getElementById('reviewerName');
+    if (rev && !rev.value && user.nom) rev.value = user.nom;
   } else {
     openAuthBtn.style.display = 'inline-flex';
     userArea.style.display = 'none';
@@ -284,15 +348,29 @@ function updateNavUI() {
 }
 
 const authModal = document.getElementById('authModal');
-document.getElementById('openAuthBtn').addEventListener('click', () => {
+function openAuthModal(defaultTab = 'loginTab', defaultRole = 'passager') {
   clearMsg('authMsg');
   authModal.classList.add('active');
   authModal.setAttribute('aria-hidden', 'false');
-});
+  document.querySelectorAll('#authModal .tab-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === defaultTab);
+  });
+  document.querySelectorAll('#authModal .tab-content').forEach((c) => {
+    c.classList.toggle('active', c.id === defaultTab);
+  });
+  if (defaultTab === 'registerTab') {
+    document.getElementById('regRole').value = defaultRole;
+    document.getElementById('plaqueGroup').style.display = defaultRole === 'conducteur' ? 'block' : 'none';
+  }
+}
+
 function closeAuthModal() {
   authModal.classList.remove('active');
   authModal.setAttribute('aria-hidden', 'true');
 }
+
+document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal('loginTab'));
+document.getElementById('becomeDriverBtn').addEventListener('click', () => openAuthModal('registerTab', 'conducteur'));
 document.getElementById('closeAuthBtn').addEventListener('click', closeAuthModal);
 authModal.addEventListener('click', (e) => {
   if (e.target === authModal) closeAuthModal();
@@ -302,12 +380,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
-  localStorage.removeItem('timbi_user');
-  updateNavUI();
+  setCurrentUser(null);
   showToast('Vous êtes déconnecté.');
 });
 
-// Onglets modale Auth
 document.querySelectorAll('#authModal .tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#authModal .tab-btn').forEach((b) => b.classList.remove('active'));
@@ -322,127 +398,87 @@ document.getElementById('regRole').addEventListener('change', (e) => {
   document.getElementById('plaqueGroup').style.display = e.target.value === 'conducteur' ? 'block' : 'none';
 });
 
-function getLocalUsers() {
-  try {
-    return JSON.parse(localStorage.getItem('timbi_local_users') || '[]');
-  } catch {
-    return [];
-  }
-}
+// Accès démo 1-clic
+document.getElementById('demoPassengerBtn').addEventListener('click', () => {
+  setCurrentUser({ id: 'demo-p', nom: 'Fatoumata Bah', telephone: '620 12 34 56', role: 'passager' });
+  switchAppTab('passager');
+  closeAuthModal();
+  showToast('Connecté en mode Passager (Fatoumata Bah)');
+});
 
-document.getElementById('registerForm').addEventListener('submit', async (e) => {
+document.getElementById('demoDriverBtn').addEventListener('click', () => {
+  setCurrentUser({ id: 'demo-d', nom: 'Mamadou Diallo', telephone: '620 11 22 33', role: 'conducteur', plaque: 'TM-204' });
+  switchAppTab('conducteur');
+  closeAuthModal();
+  showToast('Connecté en mode Conducteur (Mamadou Diallo)');
+});
+
+document.getElementById('registerForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const nom = document.getElementById('regNom').value.trim();
   const telephone = document.getElementById('regTel').value.trim();
   const mot_de_passe = document.getElementById('regPass').value;
   const role = document.getElementById('regRole').value;
-  const plaque_moto = role === 'conducteur' ? document.getElementById('regPlaque').value.trim() : null;
+  const plaque = role === 'conducteur' ? document.getElementById('regPlaque').value.trim() : null;
 
-  let createdUser = null;
-
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('users')
-      .insert([{ nom, telephone, mot_de_passe, role, plaque_moto }])
-      .select();
-
-    if (!error && data && data[0]) {
-      createdUser = data[0];
-      updateSyncBadge(true);
-    } else if (error && error.code === '23505') {
-      showMsg('authMsg', 'Ce numéro de téléphone est déjà inscrit. Essayez de vous connecter.', 'error');
-      return;
-    }
-  }
-
-  if (!createdUser) {
-    const localUsers = getLocalUsers();
-    if (localUsers.some((u) => u.telephone === telephone)) {
-      showMsg('authMsg', 'Ce numéro est déjà enregistré localement.', 'error');
-      return;
-    }
-    createdUser = { id: Date.now(), nom, telephone, mot_de_passe, role, plaque_moto, disponible: true };
-    localUsers.push(createdUser);
-    localStorage.setItem('timbi_local_users', JSON.stringify(localUsers));
-  }
-
-  localStorage.setItem('timbi_user', JSON.stringify(createdUser));
-  showMsg('authMsg', `Compte créé ! Bienvenue ${nom}.`, 'success');
-  updateNavUI();
-  if (role === 'conducteur') switchAppTab('conducteur');
-  showToast(`Bienvenue ${nom} (${role}) !`);
-  setTimeout(closeAuthModal, 900);
-});
-
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const telephone = document.getElementById('logTel').value.trim();
-  const mot_de_passe = document.getElementById('logPass').value;
-
-  let foundUser = null;
-
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('users')
-      .select('*')
-      .eq('telephone', telephone)
-      .eq('mot_de_passe', mot_de_passe)
-      .maybeSingle();
-
-    if (!error && data) {
-      foundUser = data;
-      updateSyncBadge(true);
-    }
-  }
-
-  if (!foundUser) {
-    const localUsers = getLocalUsers();
-    foundUser = localUsers.find((u) => u.telephone === telephone && u.mot_de_passe === mot_de_passe) || null;
-  }
-
-  if (!foundUser) {
-    showMsg('authMsg', 'Numéro ou mot de passe incorrect.', 'error');
+  const users = loadJSON(STORAGE_KEYS.users, []);
+  if (users.some((u) => u.telephone === telephone)) {
+    showMsg('authMsg', 'Ce numéro est déjà inscrit. Utilisez l’onglet Connexion.', 'error');
     return;
   }
 
-  localStorage.setItem('timbi_user', JSON.stringify(foundUser));
-  showMsg('authMsg', `Connexion réussie ! Bon retour ${foundUser.nom}.`, 'success');
-  updateNavUI();
-  if (foundUser.role === 'conducteur') switchAppTab('conducteur');
-  showToast(`Connecté en tant que ${foundUser.nom}`);
-  setTimeout(closeAuthModal, 800);
+  const newUser = { id: 'U-' + Date.now(), nom, telephone, mot_de_passe, role, plaque };
+  users.push(newUser);
+  saveJSON(STORAGE_KEYS.users, users);
+  setCurrentUser(newUser);
+  showMsg('authMsg', `Compte créé ! Bienvenue ${nom}.`, 'success');
+  if (role === 'conducteur') switchAppTab('conducteur');
+  showToast(`Bienvenue ${nom} !`);
+  setTimeout(closeAuthModal, 850);
+});
+
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const telephone = document.getElementById('logTel').value.trim();
+  const mot_de_passe = document.getElementById('logPass').value;
+  const users = loadJSON(STORAGE_KEYS.users, []);
+  const found = users.find((u) => u.telephone === telephone && u.mot_de_passe === mot_de_passe);
+
+  if (!found) {
+    showMsg('authMsg', 'Numéro ou mot de passe introuvable. Essayez « Inscription » ou un accès Démo.', 'error');
+    return;
+  }
+
+  setCurrentUser(found);
+  showMsg('authMsg', `Bon retour ${found.nom} !`, 'success');
+  if (found.role === 'conducteur') switchAppTab('conducteur');
+  showToast(`Connecté en tant que ${found.nom}`);
+  setTimeout(closeAuthModal, 750);
 });
 
 // =====================================================
-// CALCUL DYNAMIQUE DES TARIFS
+// CALCUL DES TARIFS & RÉSERVATION
 // =====================================================
 function computeRouteInfo(from, to, mult = 1) {
-  if (!from || !to || from === to) {
-    return { km: 0, min: 0, prix: 0 };
-  }
-  const key1 = `${from}|${to}`;
-  const key2 = `${to}|${from}`;
-  const baseInfo = ROUTE_TABLE[key1] || ROUTE_TABLE[key2] || { km: 2.8, min: 7, base: 7000 };
+  if (!from || !to || from === to) return { km: 0, min: 0, prix: 0 };
+  const baseInfo = ROUTE_TABLE[`${from}|${to}`] || ROUTE_TABLE[`${to}|${from}`] || { km: 2.8, min: 7, base: 7000 };
   const prix = Math.round((baseInfo.base * mult) / 500) * 500;
   return { km: baseInfo.km, min: baseInfo.min, prix };
 }
 
 const departSelect = document.getElementById('depart');
 const destSelect = document.getElementById('destination');
-const distanceDisplay = document.getElementById('distanceDisplay');
-const etaDisplay = document.getElementById('etaDisplay');
-const priceDisplay = document.getElementById('priceDisplay');
 
 function updateBookingPrice() {
   const info = computeRouteInfo(departSelect.value, destSelect.value, selectedService.mult);
   if (info.prix === 0) {
-    distanceDisplay.textContent = '0 km';
-    etaDisplay.textContent = '—';
-    priceDisplay.textContent = 'Trajet identique';
+    document.getElementById('distanceDisplay').textContent = '0 km';
+    document.getElementById('etaDisplay').textContent = '—';
+    document.getElementById('priceDisplay').textContent = 'Trajet identique';
   } else {
-    distanceDisplay.textContent = `${info.km.toFixed(1).replace('.', ',')} km`;
-    etaDisplay.textContent = `~${info.min} min`;
-    priceDisplay.textContent = formatGNF(info.prix);
+    document.getElementById('distanceDisplay').textContent = `${info.km.toFixed(1).replace('.', ',')} km`;
+    document.getElementById('etaDisplay').textContent = `~${info.min} min`;
+    document.getElementById('priceDisplay').textContent = formatGNF(info.prix);
   }
   return info;
 }
@@ -464,40 +500,40 @@ document.querySelectorAll('.service-chip').forEach((chip) => {
     selectedService = {
       type: chip.dataset.service,
       mult: Number(chip.dataset.mult || 1),
-      label: chip.querySelector('span').textContent.trim(),
+      label: chip.querySelector('span').textContent.replace(/^[^\wÀ-ÿ]+/, '').trim(),
     };
     updateBookingPrice();
   });
 });
 
-// Trajets rapides
 document.querySelectorAll('[data-quick-from]').forEach((btn) => {
   btn.addEventListener('click', () => {
     departSelect.value = btn.dataset.quickFrom;
     destSelect.value = btn.dataset.quickTo;
     updateBookingPrice();
-    showToast(`Trajet sélectionné : ${btn.dataset.quickFrom} → ${btn.dataset.quickTo}`);
+    showToast(`Trajet chargé : ${btn.dataset.quickFrom} → ${btn.dataset.quickTo}`);
   });
 });
 
 // =====================================================
-// SUIVI DE COURSE EN TEMPS RÉEL
+// SUIVI DE COURSE EN DIRECT + PARTAGE DE REÇU
 // =====================================================
 function clearTrackingTimers() {
   trackingTimers.forEach((t) => clearTimeout(t));
   trackingTimers = [];
 }
 
-function setTrackingStage(stageIndex, destination) {
+function setTrackingStage(stageIndex, destination, etaMin) {
   const stages = [
-    { pct: 18, badge: 'Recherche', text: "🔎 Recherche d'un taxi-motard proche..." },
-    { pct: 48, badge: 'Acceptée', text: '✅ Conducteur assigné : il arrive vers vous !' },
-    { pct: 78, badge: 'En cours', text: `🏍️ Course en cours vers ${destination}` },
-    { pct: 100, badge: 'Terminée', text: '🏁 Arrivé à destination — Merci d’avoir choisi Timbi Moto !' },
+    { pct: 16, badge: 'Recherche', eta: `~${etaMin} min`, text: "🔎 Recherche du taxi-motard le plus proche..." },
+    { pct: 46, badge: 'Assignée', eta: `~${Math.max(2, etaMin - 1)} min`, text: '✅ Motard assigné : il arrive à votre point de départ !' },
+    { pct: 76, badge: 'En trajet', eta: '~2 min', text: `🏍️ Course en cours vers ${destination}` },
+    { pct: 100, badge: 'Arrivé', eta: 'Terminé', text: '🏁 Arrivé à destination — Merci d’avoir voyagé avec Timbi Moto !' },
   ];
   const s = stages[Math.min(stageIndex, stages.length - 1)];
   document.getElementById('statusPill').textContent = s.text;
   document.getElementById('trackingBadge').textContent = s.badge;
+  document.getElementById('trackEtaPill').textContent = s.eta;
   document.getElementById('progressFill').style.width = `${s.pct}%`;
   document.getElementById('progressMoto').style.left = `${s.pct}%`;
   document.querySelectorAll('.progress-steps .step-dot').forEach((dot, idx) => {
@@ -506,35 +542,45 @@ function setTrackingStage(stageIndex, destination) {
   if (activeTracking) activeTracking.stage = stageIndex;
 }
 
-function startTrackingUI(course, serviceLabel, paymentMode) {
+function startTracking(course, etaMin) {
   clearTrackingTimers();
-  const driver = DRIVERS_POOL[Math.floor(Math.random() * DRIVERS_POOL.length)];
-  activeTracking = { course, driver, stage: 0 };
+  const driver =
+    preferredDriverIdx !== null
+      ? DRIVERS_POOL[preferredDriverIdx]
+      : DRIVERS_POOL[Math.floor(Math.random() * DRIVERS_POOL.length)];
+  preferredDriverIdx = null;
+
+  activeTracking = { course, driver, etaMin, stage: 0 };
 
   document.getElementById('trackingIdle').classList.add('hidden');
   document.getElementById('trackingActive').classList.remove('hidden');
+  document.getElementById('trackingSubtitle').textContent = `Course #${course.id} suivie en direct`;
 
+  document.getElementById('trackFromTag').textContent = course.depart;
+  document.getElementById('trackToTag').textContent = course.destination;
   document.getElementById('driverAvatar').textContent = driver.initials;
   document.getElementById('driverName').textContent = driver.name;
   document.getElementById('driverInfo').textContent = `${driver.moto} • Plaque ${driver.plate} • ★ ${driver.rating}`;
+
   const waMsg = encodeURIComponent(
-    `Bonjour ${driver.name}, je viens de commander une course Timbi Moto (${course.depart} → ${course.destination}).`
+    `Bonjour ${driver.name}, j'ai réservé la course Timbi Moto #${course.id} (${course.depart} → ${course.destination}, ${formatGNF(course.prix)}).`
   );
   document.getElementById('driverWhatsAppBtn').href = `https://wa.me/${driver.phone}?text=${waMsg}`;
 
+  document.getElementById('tripCode').textContent = `#${course.id}`;
   document.getElementById('tripRoute').textContent = `${course.depart} → ${course.destination}`;
-  document.getElementById('tripService').textContent = `${serviceLabel} • ${paymentMode}`;
+  document.getElementById('tripService').textContent = `${course.service} • ${course.paiement}`;
   document.getElementById('tripPrice').textContent = formatGNF(course.prix);
   document.getElementById('tripFee').textContent = formatGNF(course.commission);
 
-  setTrackingStage(0, course.destination);
+  setTrackingStage(0, course.destination, etaMin);
 
-  trackingTimers.push(setTimeout(() => setTrackingStage(1, course.destination), 2200));
-  trackingTimers.push(setTimeout(() => setTrackingStage(2, course.destination), 5200));
+  trackingTimers.push(setTimeout(() => setTrackingStage(1, course.destination, etaMin), 2200));
+  trackingTimers.push(setTimeout(() => setTrackingStage(2, course.destination, etaMin), 5200));
   trackingTimers.push(
     setTimeout(() => {
-      setTrackingStage(3, course.destination);
-      showToast('🏁 Course terminée ! Vous pouvez laisser un avis ci-dessous.');
+      setTrackingStage(3, course.destination, etaMin);
+      showToast('🏁 Vous êtes arrivé ! Laissez une note dans la section Avis.');
     }, 9000)
   );
 }
@@ -543,7 +589,33 @@ document.getElementById('advanceStepBtn').addEventListener('click', () => {
   if (!activeTracking) return;
   clearTrackingTimers();
   const next = Math.min(3, activeTracking.stage + 1);
-  setTrackingStage(next, activeTracking.course.destination);
+  setTrackingStage(next, activeTracking.course.destination, activeTracking.etaMin);
+});
+
+document.getElementById('shareReceiptBtn').addEventListener('click', async () => {
+  if (!activeTracking) return;
+  const c = activeTracking.course;
+  const d = activeTracking.driver;
+  const summary = `🏍️ Reçu Timbi Moto #${c.id}\nTrajet : ${c.depart} → ${c.destination}\nFormule : ${c.service} (${c.paiement})\nTarif : ${formatGNF(c.prix)}\nConducteur : ${d.name} (${d.plate})`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `Reçu Timbi Moto #${c.id}`, text: summary });
+      return;
+    } catch {
+      // Fallback to clipboard
+    }
+  }
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(summary);
+      showToast('Reçu copié ! Vous pouvez le coller sur WhatsApp.');
+      return;
+    } catch {
+      // Fallback
+    }
+  }
+  showToast(`Reçu #${c.id} prêt à partager.`);
 });
 
 document.getElementById('cancelCourseBtn').addEventListener('click', () => {
@@ -552,152 +624,76 @@ document.getElementById('cancelCourseBtn').addEventListener('click', () => {
   document.getElementById('trackingActive').classList.add('hidden');
   document.getElementById('trackingIdle').classList.remove('hidden');
   document.getElementById('trackingBadge').textContent = 'Prêt';
+  document.getElementById('trackingSubtitle').textContent = 'Visualisez la progression de votre motard';
   showToast('Prêt pour une nouvelle commande.');
 });
 
-// =====================================================
-// SYNCHRONISATION DES COURSES (SUPABASE + FALLBACK LOCAL)
-// =====================================================
-function saveLocalCourses() {
-  localStorage.setItem('timbi_local_courses', JSON.stringify(coursesCache.slice(0, 40)));
-}
-
-function loadLocalCourses() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem('timbi_local_courses') || 'null');
-    return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_COURSES];
-  } catch {
-    return [...DEFAULT_COURSES];
-  }
-}
-
-async function fetchCourses() {
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('courses')
-      .select('*')
-      .order('date_course', { ascending: false })
-      .limit(30);
-
-    if (!error && Array.isArray(data)) {
-      updateSyncBadge(true);
-      coursesCache = data.length ? data : loadLocalCourses();
-      renderDriverRequests();
-      renderHistory();
-      updateRidesCounter();
-      return;
-    }
-  }
-  updateSyncBadge(false);
-  coursesCache = loadLocalCourses();
-  renderDriverRequests();
-  renderHistory();
-  updateRidesCounter();
-}
-
-function updateRidesCounter() {
-  const el = document.getElementById('liveRidesCounter');
-  if (el) el.textContent = Math.max(24, coursesCache.length);
-  const pending = coursesCache.filter((c) => c.statut === 'en_attente').length;
-  document.getElementById('pendingCountBadge').textContent = pending;
-  document.getElementById('historyCountBadge').textContent = coursesCache.length;
-}
-
 // Soumission commande Passager
-document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+document.getElementById('bookingForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const depart = departSelect.value;
   const destination = destSelect.value;
-  const telephone_client = document.getElementById('telClient').value.trim();
-  const paymentMode = document.getElementById('paymentMode').value;
+  const telephone = document.getElementById('telClient').value.trim();
+  const paiement = document.getElementById('paymentMode').value;
+  const repere = document.getElementById('landmarkNote').value.trim();
   const info = updateBookingPrice();
 
   if (info.prix === 0) {
-    showMsg('bookingMsg', 'Le lieu de départ et la destination doivent être différents.', 'error');
+    showMsg('bookingMsg', 'Le départ et la destination doivent être différents.', 'error');
     return;
   }
 
-  const submitBtn = document.getElementById('bookSubmitBtn');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Envoi de la demande...';
-
-  const prix = info.prix;
-  const commission = Math.round(prix * 0.1);
-  const user = getCurrentUser();
-
-  let newCourse = {
-    id: 'local-' + Date.now(),
-    passager_id: user ? user.id : null,
+  const course = {
+    id: 'TM-' + Math.floor(1000 + Math.random() * 9000),
     depart,
     destination,
-    telephone_client,
-    prix,
-    commission,
+    telephone,
+    repere,
+    service: selectedService.label,
+    paiement,
+    prix: info.prix,
+    commission: Math.round(info.prix * 0.1),
     statut: 'en_attente',
-    date_course: new Date().toISOString(),
+    date: new Date().toISOString(),
   };
 
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('courses')
-      .insert([
-        {
-          passager_id: user && typeof user.id === 'number' ? user.id : null,
-          depart,
-          destination,
-          telephone_client,
-          prix,
-          commission,
-          statut: 'en_attente',
-        },
-      ])
-      .select();
+  courses.unshift(course);
+  saveJSON(STORAGE_KEYS.courses, courses.slice(0, 50));
+  refreshAllCourseViews();
 
-    if (!error && data && data[0]) {
-      newCourse = data[0];
-      updateSyncBadge(true);
-    }
-  }
-
-  coursesCache.unshift(newCourse);
-  saveLocalCourses();
-  renderDriverRequests();
-  renderHistory();
-  updateRidesCounter();
-
-  showMsg(
-    'bookingMsg',
-    `Course confirmée : ${depart} → ${destination} (${formatGNF(prix)}). Un motard est en cours d'attribution !`,
-    'success'
-  );
-  showToast(`Course confirmée (${formatGNF(prix)}) !`);
-  startTrackingUI(newCourse, selectedService.label, paymentMode);
-
-  submitBtn.disabled = false;
-  submitBtn.textContent = 'Confirmer la commande';
+  showMsg('bookingMsg', `Commande #${course.id} confirmée (${depart} → ${destination}, ${formatGNF(course.prix)}) !`, 'success');
+  showToast(`Course #${course.id} envoyée aux motards !`);
+  startTracking(course, info.min);
+  document.getElementById('landmarkNote').value = '';
 });
 
 // =====================================================
-// ESPACE CONDUCTEUR & CALCULATEUR DE REVENUS
+// ESPACE CONDUCTEUR & GRAPHIQUE HEBDOMADAIRE
 // =====================================================
-async function updateCourseStatus(courseId, newStatus) {
-  const target = coursesCache.find((c) => String(c.id) === String(courseId));
-  if (!target) return;
-  target.statut = newStatus;
+function renderWeeklyChart() {
+  const container = document.getElementById('weeklyBars');
+  if (!container) return;
+  const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Auj'];
+  const values = driverStats.weekly;
+  const max = Math.max(...values, 10000);
+  const total = values.reduce((a, b) => a + b, 0);
 
-  if (supabaseClient && typeof courseId === 'number') {
-    const user = getCurrentUser();
-    const updatePayload = { statut: newStatus };
-    if (user && user.role === 'conducteur' && typeof user.id === 'number') {
-      updatePayload.conducteur_id = user.id;
-    }
-    await supabaseClient.from('courses').update(updatePayload).eq('id', courseId);
-  }
+  document.getElementById('weeklyTotalBadge').textContent = formatGNF(total);
+  document.getElementById('kpiRides').textContent = driverStats.ridesToday;
+  document.getElementById('kpiEarnings').textContent = formatGNF(driverStats.earningsToday);
 
-  saveLocalCourses();
-  renderDriverRequests();
-  renderHistory();
-  updateRidesCounter();
+  container.innerHTML = values
+    .map((val, idx) => {
+      const h = Math.max(14, Math.round((val / max) * 100));
+      const isToday = idx === values.length - 1;
+      return `
+        <div class="bar-col ${isToday ? 'today' : ''}" title="${days[idx]} : ${formatGNF(val)}">
+          <div class="bar-fill" style="height:${h}%"></div>
+          <small>${days[idx]}</small>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function renderDriverRequests() {
@@ -706,89 +702,84 @@ function renderDriverRequests() {
   list.innerHTML = '';
 
   if (!driverOnline) {
-    list.innerHTML = '<p class="muted">Vous êtes hors ligne. Passez en ligne pour recevoir les demandes en temps réel.</p>';
+    list.innerHTML = '<p class="muted">Vous êtes hors ligne. Passez en ligne pour recevoir les demandes en direct.</p>';
     return;
   }
 
-  const pending = coursesCache.filter((c) => c.statut === 'en_attente' || c.statut === 'acceptee');
-  if (!pending.length) {
-    list.innerHTML = '<p class="muted">Aucune demande en attente. Cliquez sur « Simuler une nouvelle demande » ou commandez dans l’onglet Passager.</p>';
+  const activeItems = courses.filter((c) => c.statut === 'en_attente' || c.statut === 'acceptee');
+  if (!activeItems.length) {
+    list.innerHTML = '<p class="muted">Aucune demande en attente. Cliquez sur « + Nouvelle demande » ou commandez côté Passager.</p>';
     return;
   }
 
-  pending.forEach((req) => {
+  activeItems.forEach((req) => {
     const net = Math.round(req.prix * 0.9);
-    const item = document.createElement('div');
-    item.className = 'request-item';
     const isAccepted = req.statut === 'acceptee';
-    item.innerHTML = `
+    const div = document.createElement('div');
+    div.className = 'request-item';
+    div.innerHTML = `
       <div>
         <strong>${escapeHtml(req.depart)} → ${escapeHtml(req.destination)}</strong>
-        <small>Tél : ${escapeHtml(req.telephone_client)} • Net : ${formatGNF(net)} • ${formatRelativeTime(req.date_course)}</small>
+        <small>#${escapeHtml(req.id)} • ${escapeHtml(req.service || 'Standard')} • Net : ${formatGNF(net)} • ${formatRelativeTime(req.date)}</small>
       </div>
       <button type="button" class="btn ${isAccepted ? 'btn-outline' : 'btn-primary'} btn-xs">
         ${isAccepted ? 'Terminer ✓' : 'Accepter'}
       </button>
     `;
-    item.querySelector('button').addEventListener('click', async () => {
+    div.querySelector('button').addEventListener('click', () => {
       if (!isAccepted) {
-        await updateCourseStatus(req.id, 'acceptee');
-        showToast(`Course acceptée : ${req.depart} → ${req.destination}`);
+        req.statut = 'acceptee';
+        showToast(`Course #${req.id} acceptée ! En route vers ${req.depart}.`);
       } else {
-        await updateCourseStatus(req.id, 'terminee');
-        driverRidesToday += 1;
-        driverEarningsToday += net;
-        document.getElementById('kpiRides').textContent = driverRidesToday;
-        document.getElementById('kpiEarnings').textContent = formatGNF(driverEarningsToday);
+        req.statut = 'terminee';
+        driverStats.ridesToday += 1;
+        driverStats.earningsToday += net;
+        driverStats.weekly[driverStats.weekly.length - 1] += net;
+        saveJSON(STORAGE_KEYS.driverStats, driverStats);
+        renderWeeklyChart();
         showToast(`Course terminée ! +${formatGNF(net)} ajoutés à vos gains.`);
       }
+      saveJSON(STORAGE_KEYS.courses, courses);
+      refreshAllCourseViews();
     });
-    list.appendChild(item);
+    list.appendChild(div);
   });
 }
 
-document.getElementById('toggleOnlineBtn').addEventListener('click', async () => {
+document.getElementById('toggleOnlineBtn').addEventListener('click', () => {
   driverOnline = !driverOnline;
-  const statusEl = document.getElementById('driverStatusText');
-  statusEl.textContent = driverOnline ? '● En ligne' : '● Hors ligne';
-  statusEl.className = driverOnline ? 'text-green' : 'text-danger';
+  const txt = document.getElementById('driverStatusText');
+  txt.textContent = driverOnline ? '● En ligne' : '● Hors ligne';
+  txt.className = driverOnline ? 'text-green' : 'text-danger';
   document.getElementById('toggleOnlineBtn').textContent = driverOnline ? 'Passer hors ligne' : 'Passer en ligne';
-
-  const user = getCurrentUser();
-  if (supabaseClient && user && user.role === 'conducteur' && typeof user.id === 'number') {
-    await supabaseClient.from('users').update({ disponible: driverOnline }).eq('id', user.id);
-  }
   renderDriverRequests();
-  showToast(driverOnline ? 'Vous êtes maintenant en ligne.' : 'Vous êtes passé hors ligne.');
+  showToast(driverOnline ? 'Statut conducteur : En ligne' : 'Statut conducteur : Hors ligne');
 });
 
 document.getElementById('simulateBonusBtn').addEventListener('click', () => {
-  const zoneNames = Object.keys(ZONES);
-  const from = zoneNames[Math.floor(Math.random() * zoneNames.length)];
-  let to = zoneNames[Math.floor(Math.random() * zoneNames.length)];
-  while (to === from) to = zoneNames[Math.floor(Math.random() * zoneNames.length)];
+  const names = Object.keys(ZONES);
+  const from = names[Math.floor(Math.random() * names.length)];
+  let to = names[Math.floor(Math.random() * names.length)];
+  while (to === from) to = names[Math.floor(Math.random() * names.length)];
   const info = computeRouteInfo(from, to, 1);
 
-  coursesCache.unshift({
-    id: 'sim-' + Date.now(),
+  const course = {
+    id: 'TM-' + Math.floor(1000 + Math.random() * 9000),
     depart: from,
     destination: to,
-    telephone_client: '620 ' + Math.floor(10 + Math.random() * 89) + ' ' + Math.floor(10 + Math.random() * 89) + ' 00',
+    telephone: `620 ${Math.floor(10 + Math.random() * 89)} ${Math.floor(10 + Math.random() * 89)} 00`,
+    service: 'Standard',
+    paiement: Math.random() > 0.5 ? 'Orange Money' : 'Espèces',
     prix: info.prix,
     commission: Math.round(info.prix * 0.1),
     statut: 'en_attente',
-    date_course: new Date().toISOString(),
-  });
-  saveLocalCourses();
-  renderDriverRequests();
-  renderHistory();
-  updateRidesCounter();
-  showToast(`Nouvelle course reçue : ${from} → ${to} !`);
-});
+    date: new Date().toISOString(),
+  };
 
-document.getElementById('refreshRequestsBtn').addEventListener('click', async () => {
-  await fetchCourses();
-  showToast('Demandes actualisées.');
+  courses.unshift(course);
+  saveJSON(STORAGE_KEYS.courses, courses.slice(0, 50));
+  refreshAllCourseViews();
+  showToast(`Nouvelle demande reçue : ${from} → ${to} (${formatGNF(info.prix)})`);
 });
 
 // Calculateur de revenus motard
@@ -797,24 +788,23 @@ const fareRange = document.getElementById('avgFareRange');
 function updateEarningsCalc() {
   const rides = Number(ridesRange.value);
   const fare = Number(fareRange.value);
-  const dailyNet = Math.round(rides * fare * 0.9);
-  const monthlyNet = dailyNet * 26;
+  const daily = Math.round(rides * fare * 0.9);
   document.getElementById('ridesPerDayVal').textContent = `${rides} courses/jour`;
   document.getElementById('avgFareVal').textContent = formatGNF(fare);
-  document.getElementById('calcDaily').textContent = formatGNF(dailyNet);
-  document.getElementById('calcMonthly').textContent = formatGNF(monthlyNet);
+  document.getElementById('calcDaily').textContent = formatGNF(daily);
+  document.getElementById('calcWeekly').textContent = formatGNF(daily * 6);
+  document.getElementById('calcMonthly').textContent = formatGNF(daily * 26);
 }
 ridesRange.addEventListener('input', updateEarningsCalc);
 fareRange.addEventListener('input', updateEarningsCalc);
 updateEarningsCalc();
 
 // =====================================================
-// HISTORIQUE EN DIRECT
+// HISTORIQUE & FILTRES
 // =====================================================
 const STATUS_LABELS = {
   en_attente: 'En attente',
   acceptee: 'Acceptée',
-  en_cours: 'En cours',
   terminee: 'Terminée',
   annulee: 'Annulée',
 };
@@ -822,42 +812,73 @@ const STATUS_LABELS = {
 function renderHistory() {
   const list = document.getElementById('historyList');
   if (!list) return;
-  const filter = document.getElementById('statusFilter').value;
-  const items = filter === 'all' ? coursesCache : coursesCache.filter((c) => c.statut === filter);
+  const query = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
+
+  const totalVolume = courses.reduce((acc, c) => acc + Number(c.prix || 0), 0);
+  document.getElementById('totalVolumeBadge').textContent = `Volume : ${formatGNF(totalVolume)}`;
+
+  const filtered = courses.filter((c) => {
+    const matchesStatus = activeHistoryFilter === 'all' || c.statut === activeHistoryFilter;
+    const hay = `${c.id} ${c.depart} ${c.destination} ${c.telephone} ${c.service}`.toLowerCase();
+    return matchesStatus && (!query || hay.includes(query));
+  });
 
   list.innerHTML = '';
-  if (!items.length) {
-    list.innerHTML = '<p class="muted">Aucune course ne correspond à ce filtre.</p>';
+  if (!filtered.length) {
+    list.innerHTML = '<p class="muted">Aucune course ne correspond à votre recherche.</p>';
     return;
   }
 
-  items.forEach((c) => {
+  filtered.forEach((c) => {
     const div = document.createElement('div');
     div.className = 'history-item';
-    const statusKey = c.statut || 'en_attente';
     div.innerHTML = `
       <div>
         <strong>${escapeHtml(c.depart)} → ${escapeHtml(c.destination)}</strong>
-        <small>${formatGNF(c.prix)} • Tél : ${escapeHtml(c.telephone_client)} • ${formatRelativeTime(c.date_course)}</small>
+        <small>#${escapeHtml(c.id)} • ${formatGNF(c.prix)} • ${escapeHtml(c.paiement || 'Espèces')} • ${formatRelativeTime(c.date)}</small>
       </div>
-      <span class="status-badge status-${escapeHtml(statusKey)}">${STATUS_LABELS[statusKey] || statusKey}</span>
+      <div class="history-right">
+        <span class="status-badge status-${escapeHtml(c.statut)}">${STATUS_LABELS[c.statut] || c.statut}</span>
+        <button type="button" class="btn btn-outline btn-xs" title="Recommander ce trajet">↻</button>
+      </div>
     `;
+    div.querySelector('button').addEventListener('click', () => {
+      departSelect.value = c.depart;
+      destSelect.value = c.destination;
+      updateBookingPrice();
+      switchAppTab('passager');
+      showToast(`Trajet rechargé : ${c.depart} → ${c.destination}`);
+    });
     list.appendChild(div);
   });
 }
 
-document.getElementById('statusFilter').addEventListener('change', renderHistory);
-document.getElementById('refreshHistoryBtn').addEventListener('click', async () => {
-  await fetchCourses();
-  showToast('Historique actualisé.');
+document.querySelectorAll('#statusFilterPills .filter-pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#statusFilterPills .filter-pill').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeHistoryFilter = pill.dataset.filter;
+    renderHistory();
+  });
 });
+
+document.getElementById('historySearchInput').addEventListener('input', renderHistory);
+
+function refreshAllCourseViews() {
+  const pending = courses.filter((c) => c.statut === 'en_attente').length;
+  document.getElementById('pendingCountBadge').textContent = pending;
+  document.getElementById('historyCountBadge').textContent = courses.length;
+  document.getElementById('liveRidesCounter').textContent = Math.max(28, 24 + courses.length);
+  renderDriverRequests();
+  renderHistory();
+}
 
 // =====================================================
 // CARTE SVG INTERACTIVE DE TIMBI MADINA
 // =====================================================
 let mapFrom = 'Centre-ville';
 let mapTo = 'Marché Central';
-let selectingFromNext = true;
+let pickFromNext = true;
 
 function updateSvgMapUI() {
   document.querySelectorAll('.map-node').forEach((node) => {
@@ -885,32 +906,29 @@ function updateSvgMapUI() {
 }
 
 document.querySelectorAll('.map-node').forEach((node) => {
-  const handleSelect = () => {
+  const onSelect = () => {
     const chosen = node.dataset.zone;
-    if (selectingFromNext) {
+    if (pickFromNext) {
       mapFrom = chosen;
-      if (mapFrom === mapTo) {
-        mapTo = Object.keys(ZONES).find((z) => z !== mapFrom);
-      }
-      selectingFromNext = false;
-      document.getElementById('mapInstruction').textContent = `Départ fixé à « ${mapFrom} ». Cliquez maintenant sur votre destination.`;
+      if (mapFrom === mapTo) mapTo = Object.keys(ZONES).find((z) => z !== mapFrom);
+      pickFromNext = false;
+      document.getElementById('mapInstruction').textContent = `Départ fixé à « ${mapFrom} ». Sélectionnez maintenant la destination.`;
     } else {
       if (chosen === mapFrom) {
         showToast('Choisissez une destination différente du départ.');
         return;
       }
       mapTo = chosen;
-      selectingFromNext = true;
-      document.getElementById('mapInstruction').textContent = 'Trajet prêt ! Cliquez sur un autre point pour modifier.';
+      pickFromNext = true;
+      document.getElementById('mapInstruction').textContent = 'Itinéraire prêt ! Cliquez sur un autre quartier pour modifier.';
     }
     updateSvgMapUI();
   };
-
-  node.addEventListener('click', handleSelect);
+  node.addEventListener('click', onSelect);
   node.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      handleSelect();
+      onSelect();
     }
   });
 });
@@ -927,7 +945,7 @@ document.getElementById('applyMapRouteBtn').addEventListener('click', () => {
 updateSvgMapUI();
 
 // =====================================================
-// AVIS UTILISATEURS (SUPABASE + FALLBACK LOCAL)
+// AVIS & RÉPARTITION DES NOTES
 // =====================================================
 let selectedRating = 5;
 const starButtons = document.querySelectorAll('#starPicker button');
@@ -938,34 +956,41 @@ starButtons.forEach((btn) => {
   });
 });
 
-function loadLocalReviews() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('timbi_local_reviews') || 'null');
-    return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_REVIEWS];
-  } catch {
-    return [...DEFAULT_REVIEWS];
-  }
-}
-
 function renderReviews() {
   const list = document.getElementById('reviewsList');
-  if (!list) return;
+  const bars = document.getElementById('ratingBars');
+  if (!list || !bars) return;
+
+  const total = reviews.length;
+  const avgNum = total ? reviews.reduce((s, r) => s + Number(r.note || 5), 0) / total : 5;
+  const avgStr = avgNum.toFixed(1).replace('.', ',');
+
+  document.getElementById('avgRatingBig').textContent = avgStr;
+  document.getElementById('heroRatingStat').textContent = `${avgStr} ★`;
+  document.getElementById('reviewsCountBadge').textContent = `${total} avis vérifiés`;
+
+  bars.innerHTML = [5, 4, 3, 2, 1]
+    .map((star) => {
+      const count = reviews.filter((r) => Number(r.note) === star).length;
+      const pct = total ? Math.round((count / total) * 100) : 0;
+      return `
+        <div class="rating-bar-row">
+          <span>${star} ★</span>
+          <div class="rating-track"><div class="rating-fill" style="width:${pct}%"></div></div>
+          <span>${count}</span>
+        </div>
+      `;
+    })
+    .join('');
+
   list.innerHTML = '';
-
-  const total = reviewsCache.length;
-  const avg = total
-    ? (reviewsCache.reduce((sum, r) => sum + Number(r.note || 5), 0) / total).toFixed(1).replace('.', ',')
-    : '5,0';
-  document.getElementById('avgRatingSummary').textContent = `Moyenne : ${avg} / 5`;
-  document.getElementById('reviewsCountBadge').textContent = `${total} avis`;
-
-  reviewsCache.forEach((r) => {
+  reviews.forEach((r) => {
     const note = Math.max(1, Math.min(5, Number(r.note || 5)));
     const div = document.createElement('div');
     div.className = 'review-item';
     div.innerHTML = `
       <div class="review-top">
-        <strong>${escapeHtml(r.nom_client)}</strong>
+        <strong>${escapeHtml(r.nom)}</strong>
         <span class="review-stars" aria-label="${note} sur 5">${'★'.repeat(note)}${'☆'.repeat(5 - note)}</span>
       </div>
       <p>« ${escapeHtml(r.commentaire)} »</p>
@@ -974,51 +999,58 @@ function renderReviews() {
   });
 }
 
-async function fetchReviews() {
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from('avis')
-      .select('*')
-      .order('date_avis', { ascending: false })
-      .limit(20);
-
-    if (!error && Array.isArray(data)) {
-      reviewsCache = data.length ? data : loadLocalReviews();
-      renderReviews();
-      return;
-    }
-  }
-  reviewsCache = loadLocalReviews();
-  renderReviews();
-}
-
-document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+document.getElementById('reviewForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const nom_client = document.getElementById('reviewerName').value.trim();
+  const nom = document.getElementById('reviewerName').value.trim();
   const commentaire = document.getElementById('reviewComment').value.trim();
-  if (!nom_client || !commentaire) return;
+  if (!nom || !commentaire) return;
 
-  const newReview = { nom_client, note: selectedRating, commentaire, date_avis: new Date().toISOString() };
-
-  if (supabaseClient) {
-    const { error } = await supabaseClient.from('avis').insert([{ nom_client, note: selectedRating, commentaire }]);
-    if (!error) updateSyncBadge(true);
-  }
-
-  reviewsCache.unshift(newReview);
-  localStorage.setItem('timbi_local_reviews', JSON.stringify(reviewsCache.slice(0, 30)));
+  reviews.unshift({ nom, note: selectedRating, commentaire, date: new Date().toISOString() });
+  saveJSON(STORAGE_KEYS.reviews, reviews.slice(0, 40));
   renderReviews();
   e.target.reset();
   selectedRating = 5;
   starButtons.forEach((s) => s.classList.add('selected'));
   showMsg('reviewMsg', 'Merci ! Votre avis a bien été publié.', 'success');
-  showToast('Avis publié avec succès !');
+  showToast('Avis publié !');
 });
 
 // =====================================================
-// INITIALISATION GLOBALE
+// FAQ ACCORDÉON
+// =====================================================
+document.querySelectorAll('.faq-question').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach((el) => {
+      el.classList.remove('open');
+      el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+    });
+    if (!wasOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+// Sync multi-onglets en direct
+if (syncChannel) {
+  syncChannel.onmessage = () => {
+    courses = loadJSON(STORAGE_KEYS.courses, DEFAULT_COURSES);
+    reviews = loadJSON(STORAGE_KEYS.reviews, DEFAULT_REVIEWS);
+    driverStats = loadJSON(STORAGE_KEYS.driverStats, driverStats);
+    updateNavUI();
+    refreshAllCourseViews();
+    renderWeeklyChart();
+    renderReviews();
+  };
+}
+
+// =====================================================
+// INITIALISATION
 // =====================================================
 updateNavUI();
 updateBookingPrice();
-fetchCourses();
-fetchReviews();
+renderWeeklyChart();
+refreshAllCourseViews();
+renderReviews();

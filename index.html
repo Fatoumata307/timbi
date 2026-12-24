@@ -1,170 +1,208 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timbi Moto — Transport Taxi-Moto en Direct à Timbi Madina</title>
-  <meta name="description" content="Commandez un taxi-moto fiable, rapide et au tarif transparent à Timbi Madina. Suivi en direct, conducteurs identifiés et paiement flexible." />
-  <meta property="og:title" content="Timbi Moto — Transport Taxi-Moto à Timbi Madina" />
-  <meta property="og:description" content="Plateforme numérique reliant instantanément habitants, commerçants et élèves aux taxis-motards identifiés de Timbi Madina." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Timbi Moto — Transport Taxi-Moto Moderne à Timbi Madina</title>
+  <meta name="description" content="Commandez un taxi-moto fiable, rapide et au tarif transparent à Timbi Madina. Suivi en direct, carte interactive, espace conducteur et paiement flexible." />
+  <meta property="og:title" content="Timbi Moto — Le Taxi-Moto Nouvelle Génération à Timbi Madina" />
+  <meta property="og:description" content="Commandez en quelques secondes, suivez votre motard en direct et payez un tarif transparent en GNF." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#070b14" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏍️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-  <!-- BARRE DE NAVIGATION -->
+  <!-- BARRE DE PROGRESSION DE LECTURE -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- NAVIGATION PRINCIPALE -->
   <header class="header" id="top">
     <div class="container navbar">
       <a href="#top" class="logo" aria-label="Accueil Timbi Moto">
-        <span class="logo-icon">🏍️</span>
-        <span>Timbi <span class="accent">Moto</span></span>
+        <span class="logo-mark">🏍️</span>
+        <span class="logo-text">Timbi<span class="accent">Moto</span></span>
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Navigation principale">
-        <a href="#application">Réserver</a>
+        <a href="#application">Commander</a>
         <a href="#carte-tarifs">Carte &amp; Tarifs</a>
-        <a href="#avantages">Avantages</a>
-        <a href="#pilote">Phase Pilote</a>
+        <a href="#fonctionnement">Comment ça marche</a>
+        <a href="#pilote">Feuille de route</a>
         <a href="#avis">Avis</a>
+        <a href="#faq">FAQ</a>
       </nav>
 
       <div class="nav-actions">
-        <span class="sync-badge" id="syncBadge" title="État de connexion à la base de données">
-          <span class="sync-dot"></span>
-          <span id="syncText">En ligne</span>
-        </span>
-        <button class="btn btn-primary btn-sm" id="openAuthBtn">Connexion</button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Changer de thème (Sombre / Clair)" aria-label="Changer de thème">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="openAuthBtn">Connexion</button>
+
         <div class="user-chip" id="userArea" style="display:none;">
           <span class="user-avatar-sm" id="userInitials">TM</span>
           <div class="user-meta">
             <span id="userNameLabel"></span>
             <small id="userRoleLabel"></small>
           </div>
-          <button id="logoutBtn" title="Se déconnecter" aria-label="Se déconnecter">Quitter</button>
+          <button type="button" id="logoutBtn" title="Se déconnecter" aria-label="Se déconnecter">✕</button>
         </div>
-        <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HERO DYNAMIQUE -->
+    <!-- HERO SECTION -->
     <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-mesh" aria-hidden="true">
+        <div class="mesh-orb orb-1"></div>
+        <div class="mesh-orb orb-2"></div>
+        <div class="mesh-grid"></div>
+      </div>
+
       <div class="container hero-grid">
-        <div class="hero-text reveal">
-          <span class="badge">
-            <span class="pulse-dot"></span>
-            Phase Pilote • Sous-préfecture de Timbi Madina
-          </span>
-          <h1>Simplifions le transport local en <span class="accent">quelques clics</span></h1>
+        <div class="hero-content reveal">
+          <div class="hero-badge-row">
+            <span class="badge">
+              <span class="pulse-dot"></span>
+              Service actif • Timbi Madina, Guinée
+            </span>
+          </div>
+
+          <h1>
+            Déplacez-vous à Timbi en
+            <span class="gradient-text">un seul clic</span>
+          </h1>
+
           <p class="hero-lead">
-            La plateforme numérique qui relie instantanément les habitants, commerçants et élèves aux taxis-motards identifiés de Timbi Madina. Rapide, sûr et au prix connu d'avance.
+            La plateforme digitale qui connecte instantanément les habitants, commerçants et élèves aux taxis-motards identifiés de Timbi Madina. Rapide, sécurisé et au tarif garanti avant le départ.
           </p>
 
           <div class="hero-cta">
             <a href="#application" class="btn btn-primary btn-lg" id="heroBookBtn">
-              <span>⚡</span> Commander une course
+              <span>⚡</span> Commander maintenant
             </a>
-            <a href="#carte-tarifs" class="btn btn-outline btn-lg">
-              <span>🗺️</span> Explorer les tarifs
+            <a href="#carte-tarifs" class="btn btn-glass btn-lg">
+              <span>🗺️</span> Calculer un tarif
             </a>
           </div>
 
           <div class="hero-stats">
-            <div class="stat-item">
+            <div class="stat-card">
               <strong class="counter" data-target="50" data-suffix="+">0</strong>
-              <span>Motards identifiés</span>
+              <span>Motards vérifiés</span>
             </div>
-            <div class="stat-item">
+            <div class="stat-card">
               <strong class="counter" data-target="500" data-suffix="+">0</strong>
-              <span>Utilisateurs visés</span>
+              <span>Passagers actifs</span>
             </div>
-            <div class="stat-item">
-              <strong id="liveRidesCounter" class="counter" data-target="24">0</strong>
-              <span>Courses enregistrées</span>
+            <div class="stat-card">
+              <strong id="liveRidesCounter" class="counter" data-target="28">0</strong>
+              <span>Courses aujourd'hui</span>
             </div>
-            <div class="stat-item">
-              <strong>4,9 ★</strong>
-              <span>Satisfaction client</span>
+            <div class="stat-card">
+              <strong id="heroRatingStat">4,9 ★</strong>
+              <span>Satisfaction</span>
             </div>
           </div>
         </div>
 
-        <!-- RADAR EN DIRECT (APERÇU MOBILE INTERACTIF) -->
+        <!-- RADAR INTERACTIF EN DIRECT -->
         <div class="hero-visual reveal">
-          <div class="phone-mockup">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
             <div class="phone-top">
-              <span class="live-indicator"><span class="pulse-dot green"></span> En direct</span>
+              <span class="live-pill"><span class="pulse-dot green"></span> En direct</span>
               <span class="phone-city">📍 Timbi Madina</span>
               <span class="phone-clock" id="liveClock">--:--</span>
             </div>
 
             <div class="mini-map" id="heroRadarMap">
-              <div class="map-grid"></div>
-              <div class="map-road road-h"></div>
-              <div class="map-road road-v"></div>
+              <div class="map-grid-bg"></div>
+              <svg class="mini-roads" viewBox="0 0 340 240" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 0 140 Q 120 110 175 122 T 340 85" stroke="rgba(245,158,11,0.22)" stroke-width="5" fill="none" />
+                <path d="M 155 0 Q 170 115 175 240" stroke="rgba(245,158,11,0.18)" stroke-width="4" fill="none" />
+                <path d="M 30 220 Q 170 140 310 210" stroke="rgba(148,163,184,0.16)" stroke-width="3" fill="none" />
+              </svg>
               <div class="radar-ring ring-1"></div>
               <div class="radar-ring ring-2"></div>
               <div class="pin pin-user" title="Votre position : Centre-ville">📍</div>
-              <button type="button" class="pin pin-moto moto-1" data-driver="Mamadou Diallo" data-eta="2 min" data-plate="TM-204" title="Mamadou Diallo • 2 min">🏍️</button>
-              <button type="button" class="pin pin-moto moto-2" data-driver="Ibrahima Sow" data-eta="3 min" data-plate="TM-118" title="Ibrahima Sow • 3 min">🏍️</button>
-              <button type="button" class="pin pin-moto moto-3" data-driver="Ousmane Bah" data-eta="4 min" data-plate="TM-309" title="Ousmane Bah • 4 min">🏍️</button>
-              <button type="button" class="pin pin-moto moto-4" data-driver="Alpha Barry" data-eta="5 min" data-plate="TM-412" title="Alpha Barry • 5 min">🏍️</button>
+
+              <button type="button" class="pin pin-moto moto-1" data-driver-idx="0" title="Mamadou Diallo • 2 min">🏍️</button>
+              <button type="button" class="pin pin-moto moto-2" data-driver-idx="1" title="Ibrahima Sow • 3 min">🏍️</button>
+              <button type="button" class="pin pin-moto moto-3" data-driver-idx="2" title="Ousmane Bah • 4 min">🏍️</button>
+              <button type="button" class="pin pin-moto moto-4" data-driver-idx="3" title="Alpha Barry • 5 min">🏍️</button>
             </div>
 
             <div class="phone-status" id="radarDriverPreview">
+              <div class="phone-driver-badge" id="radarAvatar">4</div>
               <div class="phone-status-main">
-                <strong id="radarDriverCount">4 taxis-motards à proximité</strong>
-                <small id="radarDriverDetail">Cliquez sur une moto • Attente moyenne : ~3 min</small>
+                <strong id="radarDriverCount">4 taxis-motards autour de vous</strong>
+                <small id="radarDriverDetail">Touchez une moto • Arrivée moyenne ~3 min</small>
               </div>
-              <a href="#application" class="btn btn-primary btn-xs">Go →</a>
+              <button type="button" class="btn btn-primary btn-xs" id="radarQuickBookBtn">Choisir</button>
+            </div>
+
+            <div class="live-ticker" id="liveTicker" aria-live="polite">
+              <span class="ticker-dot"></span>
+              <span id="liveTickerText">Mamadou D. vient d'accepter Marché Central → Gare Routière (6 000 GNF)</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- APPLICATION INTERACTIVE (PASSAGER / CONDUCTEUR / HISTORIQUE) -->
-    <section id="application" class="section section-alt">
+    <!-- APPLICATION INTERACTIVE (3 ESPACES) -->
+    <section id="application" class="section section-surface">
       <div class="container">
         <div class="section-title reveal">
-          <span class="section-kicker">Application en direct</span>
-          <h2>Réservez ou pilotez en temps réel</h2>
-          <p>Basculez entre l'<strong>Espace Passager</strong> et le <strong>Tableau de bord Conducteur</strong> : chaque commande se synchronise instantanément.</p>
+          <span class="section-kicker">Application interactive</span>
+          <h2>Réservez, suivez et pilotez en temps réel</h2>
+          <p>Passez librement entre l'<strong>Espace Passager</strong>, le <strong>Tableau de bord Conducteur</strong> et l'<strong>Activité en direct</strong> : tout se met à jour instantanément.</p>
         </div>
 
-        <div class="app-tabs" role="tablist" aria-label="Espaces Timbi Moto">
-          <button class="app-tab-btn active" role="tab" aria-selected="true" data-app-tab="passager">
-            👤 Espace Passager
+        <div class="app-tabs reveal" role="tablist" aria-label="Espaces Timbi Moto">
+          <button type="button" class="app-tab-btn active" role="tab" aria-selected="true" data-app-tab="passager">
+            <span>👤</span> Espace Passager
           </button>
-          <button class="app-tab-btn" role="tab" aria-selected="false" data-app-tab="conducteur">
-            🏍️ Espace Conducteur
+          <button type="button" class="app-tab-btn" role="tab" aria-selected="false" data-app-tab="conducteur">
+            <span>🏍️</span> Espace Conducteur
             <span class="tab-counter" id="pendingCountBadge">0</span>
           </button>
-          <button class="app-tab-btn" role="tab" aria-selected="false" data-app-tab="historique">
-            📋 Courses en direct
+          <button type="button" class="app-tab-btn" role="tab" aria-selected="false" data-app-tab="historique">
+            <span>📋</span> Activité en direct
             <span class="tab-counter" id="historyCountBadge">0</span>
           </button>
         </div>
 
-        <!-- ONGLET 1 : PASSAGER -->
+        <!-- PANEL 1 : PASSAGER -->
         <div class="app-tab-panel active" id="panel-passager" role="tabpanel">
           <div class="app-grid">
             <!-- FORMULAIRE DE RÉSERVATION -->
             <div class="card booking-card" id="bookingCard">
               <div class="card-header-row">
-                <h3>Commander un taxi-moto</h3>
-                <span class="pill-tag">Tarif fixe</span>
+                <div>
+                  <h3>Commander un taxi-moto</h3>
+                  <small class="muted">Prix fixe affiché avant la validation</small>
+                </div>
+                <span class="pill-tag">⚡ Instantané</span>
               </div>
+
               <div id="bookingMsg" class="status-msg" role="status" aria-live="polite"></div>
 
               <form id="bookingForm">
                 <div class="route-inputs">
                   <div class="form-group">
-                    <label for="depart">Lieu de départ</label>
+                    <label for="depart">Point de départ</label>
                     <select id="depart" required>
                       <option value="Centre-ville">Centre-ville</option>
                       <option value="Marché Central">Marché Central</option>
@@ -194,19 +232,19 @@
 
                 <!-- TYPE DE SERVICE -->
                 <div class="form-group">
-                  <label>Type de course</label>
+                  <label>Formule de trajet</label>
                   <div class="service-options" id="serviceOptions">
                     <button type="button" class="service-chip active" data-service="standard" data-mult="1">
                       <span>🏍️ Standard</span>
-                      <small>1 passager</small>
+                      <small>Tarif classique</small>
                     </button>
                     <button type="button" class="service-chip" data-service="express" data-mult="1.25">
                       <span>⚡ Express</span>
-                      <small>Prioritaire</small>
+                      <small>Départ prioritaire</small>
                     </button>
                     <button type="button" class="service-chip" data-service="colis" data-mult="1.15">
-                      <span>📦 Livraison</span>
-                      <small>Colis / Course</small>
+                      <span>📦 Colis</span>
+                      <small>Livraison rapide</small>
                     </button>
                   </div>
                 </div>
@@ -217,7 +255,7 @@
                     <input type="tel" id="telClient" placeholder="Ex : 620 00 00 00" required />
                   </div>
                   <div class="form-group">
-                    <label for="paymentMode">Mode de paiement</label>
+                    <label for="paymentMode">Paiement</label>
                     <select id="paymentMode">
                       <option value="Espèces">💵 Espèces</option>
                       <option value="Orange Money">🟠 Orange Money</option>
@@ -226,18 +264,23 @@
                   </div>
                 </div>
 
+                <div class="form-group">
+                  <label for="landmarkNote">Point de repère (optionnel)</label>
+                  <input type="text" id="landmarkNote" placeholder="Ex : Devant la pharmacie ou la grande mosquée" maxlength="80" />
+                </div>
+
                 <div class="price-summary">
                   <div class="price-meta">
                     <div>
                       <small>Distance</small>
-                      <strong id="distanceDisplay">1,8 km</strong>
+                      <strong id="distanceDisplay">1,6 km</strong>
                     </div>
                     <div>
-                      <small>Durée estimée</small>
-                      <strong id="etaDisplay">~5 min</strong>
+                      <small>Temps estimé</small>
+                      <strong id="etaDisplay">~4 min</strong>
                     </div>
                     <div>
-                      <small>Tarif estimé</small>
+                      <small>Tarif garanti</small>
                       <strong id="priceDisplay" class="accent">5 000 GNF</strong>
                     </div>
                   </div>
@@ -249,23 +292,28 @@
               </form>
             </div>
 
-            <!-- SUIVI EN TEMPS RÉEL -->
+            <!-- SUIVI VISUEL EN DIRECT -->
             <div class="card tracking-panel">
               <div class="card-header-row">
-                <h3>Suivi en temps réel</h3>
+                <div>
+                  <h3>Suivi en temps réel</h3>
+                  <small class="muted" id="trackingSubtitle">Visualisez la progression de votre motard</small>
+                </div>
                 <span class="live-tag" id="trackingBadge">Prêt</span>
               </div>
 
               <div id="trackingIdle" class="tracking-idle">
                 <div class="idle-illustration">🛵</div>
-                <h4>Votre trajet s'affiche ici</h4>
-                <p>Sélectionnez votre départ et votre destination puis confirmez pour suivre l'arrivée de votre taxi-motard étape par étape.</p>
+                <h4>Prêt à partir ?</h4>
+                <p>Choisissez votre itinéraire à gauche ou testez un trajet populaire ci-dessous pour voir l'attribution du conducteur et le suivi en direct.</p>
+
                 <div class="quick-routes">
-                  <small>Trajets populaires :</small>
+                  <small>Trajets populaires à Timbi Madina :</small>
                   <div class="quick-route-chips">
                     <button type="button" class="chip-btn" data-quick-from="Centre-ville" data-quick-to="Marché Central">Centre-ville → Marché</button>
                     <button type="button" class="chip-btn" data-quick-from="Marché Central" data-quick-to="Gare Routière">Marché → Gare</button>
                     <button type="button" class="chip-btn" data-quick-from="Lycée / Collège" data-quick-to="Hôpital / Centre de Santé">Lycée → Hôpital</button>
+                    <button type="button" class="chip-btn" data-quick-from="Gare Routière" data-quick-to="Quartier Périphérique">Gare → Périphérie</button>
                   </div>
                 </div>
               </div>
@@ -273,16 +321,22 @@
               <div id="trackingActive" class="tracking-active hidden">
                 <div class="status-pill" id="statusPill">🔎 Recherche d'un taxi-motard proche...</div>
 
+                <!-- MINI-CARTE DE PROGRESSION ANIMÉE -->
                 <div class="route-progress">
+                  <div class="progress-endpoints">
+                    <span id="trackFromTag">Départ</span>
+                    <span id="trackEtaPill" class="eta-pill">~4 min</span>
+                    <span id="trackToTag">Destination</span>
+                  </div>
                   <div class="progress-bar">
                     <div class="progress-fill" id="progressFill"></div>
                     <div class="progress-moto" id="progressMoto">🏍️</div>
                   </div>
                   <div class="progress-steps">
-                    <span class="step-dot active" data-step="1">Demandée</span>
-                    <span class="step-dot" data-step="2">Acceptée</span>
-                    <span class="step-dot" data-step="3">En route</span>
-                    <span class="step-dot" data-step="4">Arrivé</span>
+                    <span class="step-dot active" data-step="0">Demandée</span>
+                    <span class="step-dot" data-step="1">Assignée</span>
+                    <span class="step-dot" data-step="2">En trajet</span>
+                    <span class="step-dot" data-step="3">Arrivé</span>
                   </div>
                 </div>
 
@@ -290,20 +344,24 @@
                   <div class="driver-avatar" id="driverAvatar">MD</div>
                   <div class="driver-info-block">
                     <strong id="driverName">Mamadou Diallo</strong>
-                    <small id="driverInfo">Moto TVS • Plaque TM-204 • ★ 4,9</small>
+                    <small id="driverInfo">TVS Star HLX • Plaque TM-204 • ★ 4,9</small>
                   </div>
-                  <a id="driverWhatsAppBtn" href="https://wa.me/224620000000" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-xs">
-                    WhatsApp
+                  <a id="driverWhatsAppBtn" href="https://wa.me/224620112233" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-xs">
+                    💬 WhatsApp
                   </a>
                 </div>
 
                 <div class="trip-summary">
                   <div class="trip-row">
+                    <span>Code reçu</span>
+                    <strong id="tripCode">#TM-0000</strong>
+                  </div>
+                  <div class="trip-row">
                     <span>Trajet</span>
                     <strong id="tripRoute">—</strong>
                   </div>
                   <div class="trip-row">
-                    <span>Service &amp; Paiement</span>
+                    <span>Formule &amp; Paiement</span>
                     <strong id="tripService">—</strong>
                   </div>
                   <div class="trip-row">
@@ -317,15 +375,16 @@
                 </div>
 
                 <div class="tracking-actions">
-                  <button type="button" id="advanceStepBtn" class="btn btn-outline btn-sm">⏩ Étape suivante</button>
-                  <button type="button" id="cancelCourseBtn" class="btn btn-danger btn-sm">Nouvelle course</button>
+                  <button type="button" id="advanceStepBtn" class="btn btn-outline btn-xs">⏩ Étape suivante</button>
+                  <button type="button" id="shareReceiptBtn" class="btn btn-outline btn-xs">📤 Partager le reçu</button>
+                  <button type="button" id="cancelCourseBtn" class="btn btn-danger btn-xs">Nouvelle course</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ONGLET 2 : CONDUCTEUR -->
+        <!-- PANEL 2 : CONDUCTEUR -->
         <div class="app-tab-panel" id="panel-conducteur" role="tabpanel">
           <div class="app-grid">
             <div class="card">
@@ -340,11 +399,11 @@
               <div class="kpi-row">
                 <div class="kpi-box">
                   <small>Courses du jour</small>
-                  <strong id="kpiRides">4</strong>
+                  <strong id="kpiRides">5</strong>
                 </div>
                 <div class="kpi-box">
                   <small>Gains nets</small>
-                  <strong id="kpiEarnings" class="accent">22 500 GNF</strong>
+                  <strong id="kpiEarnings" class="accent">29 500 GNF</strong>
                 </div>
                 <div class="kpi-box">
                   <small>Note moyenne</small>
@@ -352,24 +411,38 @@
                 </div>
               </div>
 
+              <!-- MINI GRAPHIQUE HEBDOMADAIRE -->
+              <div class="weekly-chart-card">
+                <div class="weekly-chart-head">
+                  <small>Performances de la semaine (GNF net)</small>
+                  <span class="pill-tag" id="weeklyTotalBadge">198 000 GNF</span>
+                </div>
+                <div class="weekly-bars" id="weeklyBars"></div>
+              </div>
+
               <div class="requests-header">
-                <h4>Demandes en attente</h4>
-                <button type="button" class="btn btn-outline btn-xs" id="refreshRequestsBtn">↻ Actualiser</button>
+                <h4>Demandes autour de vous</h4>
+                <button type="button" class="btn btn-primary btn-xs" id="simulateBonusBtn">+ Nouvelle demande</button>
               </div>
               <div id="requestsList" class="requests-list"></div>
             </div>
 
             <div class="card">
-              <h3>Simulateur de revenus Motard</h3>
-              <p class="muted">Estimez vos revenus nets mensuels en tant que conducteur partenaire Timbi Moto (commission transparente de 10%).</p>
+              <div class="card-header-row">
+                <div>
+                  <h3>Simulateur de revenus</h3>
+                  <small class="muted">Estimez vos gains nets avec Timbi Moto</small>
+                </div>
+                <span class="pill-tag">90% pour vous</span>
+              </div>
 
               <div class="earnings-calc">
                 <div class="slider-group">
                   <div class="slider-label">
                     <label for="ridesPerDayRange">Courses par jour</label>
-                    <strong id="ridesPerDayVal">15 courses/jour</strong>
+                    <strong id="ridesPerDayVal">16 courses/jour</strong>
                   </div>
-                  <input type="range" id="ridesPerDayRange" min="5" max="40" value="15" />
+                  <input type="range" id="ridesPerDayRange" min="5" max="40" value="16" />
                 </div>
 
                 <div class="slider-group">
@@ -383,46 +456,56 @@
                 <div class="calc-result-grid">
                   <div class="calc-box">
                     <small>Net / jour</small>
-                    <strong id="calcDaily">94 500 GNF</strong>
+                    <strong id="calcDaily">100 800 GNF</strong>
                   </div>
-                  <div class="calc-box highlight">
-                    <small>Net / mois (26 j)</small>
-                    <strong id="calcMonthly">2 457 000 GNF</strong>
+                  <div class="calc-box">
+                    <small>Net / semaine (6 j)</small>
+                    <strong id="calcWeekly">604 800 GNF</strong>
+                  </div>
+                  <div class="calc-box highlight full-span">
+                    <small>Revenu net estimé / mois (26 jours)</small>
+                    <strong id="calcMonthly">2 620 800 GNF</strong>
                   </div>
                 </div>
               </div>
 
               <ul class="check-list">
-                <li><strong>Commission fixe :</strong> 10% par course terminée</li>
-                <li><strong>Profil vérifié :</strong> badge officiel du syndicat local</li>
-                <li><strong>Paiement souple :</strong> Espèces, Orange Money, MTN MoMo</li>
+                <li><strong>Commission transparente :</strong> seulement 10% sur les courses terminées</li>
+                <li><strong>Identité vérifiée :</strong> badge officiel du syndicat local de Timbi Madina</li>
+                <li><strong>Paiement libre :</strong> Espèces, Orange Money ou MTN MoMo</li>
+                <li><strong>Zéro abonnement imposé :</strong> vous roulez selon vos disponibilités</li>
               </ul>
 
-              <div class="driver-cta-row">
-                <button type="button" class="btn btn-primary btn-full" id="simulateBonusBtn">+ Simuler une nouvelle demande</button>
-              </div>
+              <button type="button" class="btn btn-outline btn-full" id="becomeDriverBtn">
+                🏍️ M'inscrire comme conducteur
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- ONGLET 3 : HISTORIQUE EN DIRECT -->
+        <!-- PANEL 3 : ACTIVITÉ EN DIRECT -->
         <div class="app-tab-panel" id="panel-historique" role="tabpanel">
           <div class="card">
-            <div class="requests-header">
+            <div class="history-top-bar">
               <div>
-                <h3>Activité des courses en direct</h3>
-                <p class="muted" style="font-size:0.9rem;">Synchronisé avec la base de données Supabase (les dernières courses apparaissent ici automatiquement).</p>
+                <h3>Journal des courses en direct</h3>
+                <p class="muted" style="font-size:0.9rem;">Consultez toutes les courses récentes, filtrez par statut ou relancez un trajet en un clic.</p>
               </div>
-              <div class="filter-row">
-                <select id="statusFilter" aria-label="Filtrer par statut">
-                  <option value="all">Tous les statuts</option>
-                  <option value="en_attente">En attente</option>
-                  <option value="acceptee">Acceptée</option>
-                  <option value="terminee">Terminée</option>
-                </select>
-                <button type="button" class="btn btn-outline btn-sm" id="refreshHistoryBtn">↻ Actualiser</button>
+              <div class="history-summary-pills">
+                <span class="pill-tag" id="totalVolumeBadge">Volume : 0 GNF</span>
               </div>
             </div>
+
+            <div class="history-controls">
+              <input type="search" id="historySearchInput" placeholder="🔍 Rechercher un quartier, code ou numéro..." aria-label="Rechercher une course" />
+              <div class="filter-pills" id="statusFilterPills" role="group" aria-label="Filtrer par statut">
+                <button type="button" class="filter-pill active" data-filter="all">Toutes</button>
+                <button type="button" class="filter-pill" data-filter="en_attente">En attente</button>
+                <button type="button" class="filter-pill" data-filter="acceptee">Acceptées</button>
+                <button type="button" class="filter-pill" data-filter="terminee">Terminées</button>
+              </div>
+            </div>
+
             <div id="historyList" class="history-list"></div>
           </div>
         </div>
@@ -433,81 +516,95 @@
     <section id="carte-tarifs" class="section">
       <div class="container">
         <div class="section-title reveal">
-          <span class="section-kicker">Transparence totale</span>
-          <h2>Carte interactive de Timbi Madina</h2>
-          <p>Cliquez sur <strong>deux zones</strong> de la carte pour calculer instantanément la distance et le tarif exact de votre trajet.</p>
+          <span class="section-kicker">Carte interactive</span>
+          <h2>Explorez les zones et tarifs de Timbi Madina</h2>
+          <p>Cliquez sur <strong>deux points</strong> de la carte pour visualiser l'itinéraire, la distance et le tarif exact en GNF.</p>
         </div>
 
         <div class="map-explorer-grid reveal">
           <div class="card map-canvas-card">
-            <svg id="timbiMapSvg" viewBox="0 0 640 380" class="timbi-svg" role="img" aria-label="Carte interactive des quartiers de Timbi Madina">
+            <svg id="timbiMapSvg" viewBox="0 0 640 390" class="timbi-svg" role="img" aria-label="Carte interactive des quartiers de Timbi Madina">
               <defs>
-                <radialGradient id="mapBgGlow" cx="50%" cy="50%" r="60%">
+                <radialGradient id="mapBgGlow" cx="50%" cy="50%" r="65%">
                   <stop offset="0%" stop-color="#1e293b" />
-                  <stop offset="100%" stop-color="#0b1120" />
+                  <stop offset="100%" stop-color="#090f1d" />
                 </radialGradient>
+                <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
               </defs>
-              <rect width="640" height="380" rx="12" fill="url(#mapBgGlow)" />
+              <rect width="640" height="390" rx="14" fill="url(#mapBgGlow)" />
 
-              <!-- Routes stylisées -->
-              <g class="svg-roads" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none">
-                <path d="M 110 290 Q 220 220 320 190 T 530 100" />
-                <path d="M 120 90 Q 230 150 320 190 T 510 290" />
-                <path d="M 320 65 L 320 325" stroke-dasharray="6 6" stroke-width="2.5" />
-                <path d="M 110 290 L 320 320 L 510 290" stroke-width="2.5" />
+              <!-- Grille subtile -->
+              <g stroke="rgba(148,163,184,0.07)" stroke-width="1">
+                <line x1="0" y1="95" x2="640" y2="95" />
+                <line x1="0" y1="195" x2="640" y2="195" />
+                <line x1="0" y1="295" x2="640" y2="295" />
+                <line x1="160" y1="0" x2="160" y2="390" />
+                <line x1="320" y1="0" x2="320" y2="390" />
+                <line x1="480" y1="0" x2="480" y2="390" />
               </g>
 
-              <!-- Ligne dynamique du trajet sélectionné -->
-              <line id="svgRouteLine" x1="320" y1="190" x2="205" y2="120" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 6" />
+              <!-- Axes routiers -->
+              <g stroke="#29374f" stroke-width="4.5" stroke-linecap="round" fill="none">
+                <path d="M 110 295 Q 220 225 320 195 T 535 105" />
+                <path d="M 115 95 Q 230 155 320 195 T 520 285" />
+                <path d="M 320 65 L 320 330" stroke-dasharray="6 6" stroke-width="2.5" />
+                <path d="M 125 280 L 320 320 L 520 285" stroke-width="2.5" />
+              </g>
+
+              <!-- Tracé actif animé -->
+              <line id="svgRouteLine" x1="320" y1="195" x2="205" y2="122" stroke="url(#routeGrad)" stroke-width="4.5" stroke-dasharray="10 7" class="animated-route-line" />
 
               <!-- Zones cliquables -->
-              <g class="map-node" data-zone="Centre-ville" data-x="320" data-y="190" tabindex="0">
-                <circle cx="320" cy="190" r="14" class="node-ring" />
-                <circle cx="320" cy="190" r="7" class="node-dot" />
-                <text x="320" y="218" text-anchor="middle">Centre-ville</text>
+              <g class="map-node" data-zone="Centre-ville" data-x="320" data-y="195" tabindex="0">
+                <circle cx="320" cy="195" r="16" class="node-ring" />
+                <circle cx="320" cy="195" r="7" class="node-dot" />
+                <text x="320" y="226" text-anchor="middle">Centre-ville</text>
               </g>
 
-              <g class="map-node" data-zone="Marché Central" data-x="205" data-y="120" tabindex="0">
-                <circle cx="205" cy="120" r="14" class="node-ring" />
-                <circle cx="205" cy="120" r="7" class="node-dot" />
+              <g class="map-node" data-zone="Marché Central" data-x="205" data-y="122" tabindex="0">
+                <circle cx="205" cy="122" r="16" class="node-ring" />
+                <circle cx="205" cy="122" r="7" class="node-dot" />
                 <text x="205" y="98" text-anchor="middle">Marché Central</text>
               </g>
 
-              <g class="map-node" data-zone="Gare Routière" data-x="460" data-y="125" tabindex="0">
-                <circle cx="460" cy="125" r="14" class="node-ring" />
-                <circle cx="460" cy="125" r="7" class="node-dot" />
-                <text x="460" y="103" text-anchor="middle">Gare Routière</text>
+              <g class="map-node" data-zone="Gare Routière" data-x="468" data-y="128" tabindex="0">
+                <circle cx="468" cy="128" r="16" class="node-ring" />
+                <circle cx="468" cy="128" r="7" class="node-dot" />
+                <text x="468" y="104" text-anchor="middle">Gare Routière</text>
               </g>
 
               <g class="map-node" data-zone="Sous-préfecture" data-x="320" data-y="68" tabindex="0">
-                <circle cx="320" cy="68" r="14" class="node-ring" />
+                <circle cx="320" cy="68" r="16" class="node-ring" />
                 <circle cx="320" cy="68" r="7" class="node-dot" />
-                <text x="320" y="46" text-anchor="middle">Sous-préfecture</text>
+                <text x="320" y="44" text-anchor="middle">Sous-préfecture</text>
               </g>
 
-              <g class="map-node" data-zone="Hôpital / Centre de Santé" data-x="130" data-y="275" tabindex="0">
-                <circle cx="130" cy="275" r="14" class="node-ring" />
-                <circle cx="130" cy="275" r="7" class="node-dot" />
-                <text x="130" y="305" text-anchor="middle">Hôpital</text>
+              <g class="map-node" data-zone="Hôpital / Centre de Santé" data-x="130" data-y="280" tabindex="0">
+                <circle cx="130" cy="280" r="16" class="node-ring" />
+                <circle cx="130" cy="280" r="7" class="node-dot" />
+                <text x="130" y="312" text-anchor="middle">Hôpital</text>
               </g>
 
-              <g class="map-node" data-zone="Lycée / Collège" data-x="320" data-y="315" tabindex="0">
-                <circle cx="320" cy="315" r="14" class="node-ring" />
-                <circle cx="320" cy="315" r="7" class="node-dot" />
-                <text x="320" y="345" text-anchor="middle">Lycée / Collège</text>
+              <g class="map-node" data-zone="Lycée / Collège" data-x="320" data-y="320" tabindex="0">
+                <circle cx="320" cy="320" r="16" class="node-ring" />
+                <circle cx="320" cy="320" r="7" class="node-dot" />
+                <text x="320" y="352" text-anchor="middle">Lycée / Collège</text>
               </g>
 
-              <g class="map-node" data-zone="Quartier Périphérique" data-x="520" data-y="280" tabindex="0">
-                <circle cx="520" cy="280" r="14" class="node-ring" />
-                <circle cx="520" cy="280" r="7" class="node-dot" />
-                <text x="520" y="310" text-anchor="middle">Périphérie</text>
+              <g class="map-node" data-zone="Quartier Périphérique" data-x="520" data-y="285" tabindex="0">
+                <circle cx="520" cy="285" r="16" class="node-ring" />
+                <circle cx="520" cy="285" r="7" class="node-dot" />
+                <text x="520" y="317" text-anchor="middle">Périphérie</text>
               </g>
             </svg>
           </div>
 
           <div class="card map-info-card">
-            <h3>Estimation rapide</h3>
-            <p class="muted" id="mapInstruction">Cliquez sur un point de départ puis une destination sur la carte.</p>
+            <h3>Estimation du trajet</h3>
+            <p class="muted" id="mapInstruction">Cliquez sur un point de départ puis sur votre destination.</p>
 
             <div class="selected-route-box">
               <div class="route-endpoint">
@@ -530,11 +627,11 @@
             <div class="map-metrics">
               <div>
                 <small>Distance</small>
-                <strong id="mapDistLabel">1,8 km</strong>
+                <strong id="mapDistLabel">1,6 km</strong>
               </div>
               <div>
                 <small>Durée</small>
-                <strong id="mapTimeLabel">~5 min</strong>
+                <strong id="mapTimeLabel">~4 min</strong>
               </div>
               <div>
                 <small>Tarif</small>
@@ -542,7 +639,7 @@
               </div>
             </div>
 
-            <button type="button" class="btn btn-primary btn-full" id="applyMapRouteBtn">
+            <button type="button" class="btn btn-primary btn-full btn-lg" id="applyMapRouteBtn">
               Commander ce trajet →
             </button>
           </div>
@@ -550,30 +647,48 @@
       </div>
     </section>
 
-    <!-- AVANTAGES -->
-    <section id="avantages" class="section section-alt">
+    <!-- COMMENT ÇA MARCHE + AVANTAGES -->
+    <section id="fonctionnement" class="section section-surface">
       <div class="container">
         <div class="section-title reveal">
-          <span class="section-kicker">Pourquoi Timbi Moto ?</span>
-          <h2>Pensé pour la sécurité et la rapidité au quotidien</h2>
-          <p>Une réponse concrète aux besoins de mobilité des habitants, commerçants, élèves et conducteurs de Timbi Madina.</p>
+          <span class="section-kicker">Simple &amp; Fiable</span>
+          <h2>Comment fonctionne Timbi Moto ?</h2>
+          <p>En trois étapes fluides, un conducteur identifié vient vous chercher où que vous soyez à Timbi Madina.</p>
         </div>
 
-        <div class="grid-3">
+        <div class="steps-grid">
+          <div class="card step-card reveal">
+            <span class="step-num">01</span>
+            <h3>Indiquez votre trajet</h3>
+            <p>Sélectionnez votre départ, votre destination et voyez immédiatement le tarif exact en francs guinéens.</p>
+          </div>
+          <div class="card step-card reveal">
+            <span class="step-num">02</span>
+            <h3>Un motard identifié arrive</h3>
+            <p>Vous voyez le nom, la plaque moto, la note du conducteur et son arrivée en direct sur votre écran.</p>
+          </div>
+          <div class="card step-card reveal">
+            <span class="step-num">03</span>
+            <h3>Voyagez et notez</h3>
+            <p>Réglez en espèces, Orange Money ou MTN MoMo à l'arrivée, puis laissez une note pour maintenir l'excellence.</p>
+          </div>
+        </div>
+
+        <div class="grid-3 benefits-grid">
           <div class="card feature-card reveal">
             <div class="feature-icon">⚡</div>
-            <h3>Commande en 30 secondes</h3>
-            <p>Plus besoin d'attendre au bord de la route ni de multiplier les appels : choisissez votre trajet et trouvez un motard proche immédiatement.</p>
+            <h3>Zéro attente inutile</h3>
+            <p>Plus besoin de marcher jusqu'au carrefour ou d'appeler plusieurs numéros : trouvez un motard disponible en quelques secondes.</p>
           </div>
           <div class="card feature-card reveal">
             <div class="feature-icon">🛡️</div>
-            <h3>Conducteurs identifiés</h3>
-            <p>Chaque taxi-motard est enregistré avec sa plaque d'immatriculation, vérifié avec le syndicat local et évalué par les passagers.</p>
+            <h3>Sécurité &amp; Confiance</h3>
+            <p>Chaque conducteur partenaire est enregistré auprès du syndicat local avec sa plaque d'immatriculation et évalué en continu.</p>
           </div>
           <div class="card feature-card reveal">
-            <div class="feature-icon">💰</div>
-            <h3>Tarifs transparents</h3>
-            <p>Le prix en francs guinéens (GNF) est affiché avant la validation. Paiement en espèces, Orange Money ou MTN MoMo.</p>
+            <div class="feature-icon">💼</div>
+            <h3>Impact économique local</h3>
+            <p>Des revenus plus réguliers pour les jeunes conducteurs de Timbi Madina et une mobilité modernisée pour toute la sous-préfecture.</p>
           </div>
         </div>
       </div>
@@ -583,53 +698,53 @@
     <section id="pilote" class="section">
       <div class="container">
         <div class="section-title reveal">
-          <span class="section-kicker">Vision &amp; Déploiement</span>
-          <h2>Feuille de route — Phase Pilote (12 mois)</h2>
-          <p>Un lancement progressif construit avec les autorités locales, le syndicat des motards et la communauté.</p>
+          <span class="section-kicker">Vision 12 mois</span>
+          <h2>Feuille de route — Phase Pilote</h2>
+          <p>Un déploiement progressif ancré avec les acteurs locaux : syndicat des motards, commerçants et autorités de Timbi Madina.</p>
         </div>
 
         <div class="timeline">
-          <div class="timeline-item reveal">
-            <span class="time-badge">Mois 1 – 2</span>
-            <h3>Plateforme &amp; Partenariats</h3>
-            <p>Mise en ligne de l'application web et accords avec les autorités locales et le syndicat des taxis-motards.</p>
+          <div class="timeline-item active-phase reveal">
+            <span class="time-badge">Mois 1 – 2 • En cours</span>
+            <h3>Plateforme &amp; Accords</h3>
+            <p>Lancement de l'application web responsive et signatures de partenariats avec le syndicat des taxis-motards.</p>
           </div>
           <div class="timeline-item reveal">
             <span class="time-badge">Mois 3 – 4</span>
-            <h3>Recrutement des motards</h3>
-            <p>Enrôlement, vérification des plaques et formation des 50 premiers conducteurs partenaires à Timbi Madina.</p>
+            <h3>Enrôlement des motards</h3>
+            <p>Recrutement, vérification des plaques et formation sécurité des 50 premiers conducteurs partenaires.</p>
           </div>
           <div class="timeline-item reveal">
             <span class="time-badge">Mois 5</span>
-            <h3>Lancement officiel</h3>
-            <p>Déploiement terrain au marché central, à la gare routière et campagnes locales WhatsApp &amp; Facebook.</p>
+            <h3>Lancement public</h3>
+            <p>Déploiement terrain au Marché Central, à la Gare Routière et campagnes WhatsApp / Facebook locales.</p>
           </div>
           <div class="timeline-item reveal">
             <span class="time-badge">Mois 6 – 12</span>
-            <h3>Croissance &amp; Impact</h3>
-            <p>Objectif de 500 utilisateurs actifs, 20+ courses quotidiennes et extension vers les localités voisines.</p>
+            <h3>Croissance &amp; Extension</h3>
+            <p>Objectif 500+ utilisateurs actifs, 20+ courses par jour et ouverture vers les localités environnantes.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- AVIS INTERACTIFS (CONNECTÉ SUPABASE) -->
-    <section id="avis" class="section section-alt">
+    <!-- AVIS COMMUNAUTÉ -->
+    <section id="avis" class="section section-surface">
       <div class="container">
         <div class="section-title reveal">
-          <span class="section-kicker">Communauté</span>
-          <h2>Ce que disent nos utilisateurs</h2>
-          <p>Partagez votre expérience pour aider à améliorer la qualité du service à Timbi Madina.</p>
+          <span class="section-kicker">Retours d'expérience</span>
+          <h2>Ce que disent les utilisateurs</h2>
+          <p>Chaque avis renforce la qualité du service et valorise les meilleurs conducteurs de Timbi Madina.</p>
         </div>
 
         <div class="app-grid">
           <div class="card reveal">
-            <h3>Laisser un avis</h3>
+            <h3>Partager votre avis</h3>
             <div id="reviewMsg" class="status-msg" role="status" aria-live="polite"></div>
             <form id="reviewForm">
               <div class="form-group">
                 <label for="reviewerName">Votre nom</label>
-                <input type="text" id="reviewerName" placeholder="Ex : Aïssatou B." required />
+                <input type="text" id="reviewerName" placeholder="Ex : Aïssatou Bah" required />
               </div>
 
               <div class="form-group">
@@ -645,7 +760,7 @@
 
               <div class="form-group">
                 <label for="reviewComment">Votre commentaire</label>
-                <textarea id="reviewComment" rows="3" placeholder="Ex : Conducteur ponctuel, casque fourni et prix respecté !" required></textarea>
+                <textarea id="reviewComment" rows="3" placeholder="Ex : Conducteur ponctuel, casque fourni et tarif exact..." required></textarea>
               </div>
 
               <button type="submit" class="btn btn-primary btn-full">Publier mon avis</button>
@@ -653,14 +768,67 @@
           </div>
 
           <div class="card reveal">
-            <div class="requests-header">
-              <div>
-                <h3>Derniers avis</h3>
-                <small class="muted" id="avgRatingSummary">Moyenne : 4,9 / 5</small>
+            <div class="rating-overview">
+              <div class="rating-big">
+                <strong id="avgRatingBig">4,9</strong>
+                <div class="rating-stars-lg">★★★★★</div>
+                <small id="reviewsCountBadge">4 avis vérifiés</small>
               </div>
-              <span class="pill-tag" id="reviewsCountBadge">3 avis</span>
+              <div class="rating-bars" id="ratingBars"></div>
             </div>
             <div id="reviewsList" class="reviews-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ INTERACTIVE -->
+    <section id="faq" class="section">
+      <div class="container faq-container">
+        <div class="section-title reveal">
+          <span class="section-kicker">Questions fréquentes</span>
+          <h2>Tout savoir sur Timbi Moto</h2>
+        </div>
+
+        <div class="faq-list reveal" id="faqList">
+          <div class="faq-item open">
+            <button type="button" class="faq-question" aria-expanded="true">
+              <span>Comment sont calculés les tarifs en GNF ?</span>
+              <span class="faq-chevron">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Les tarifs sont basés sur la distance réelle entre les quartiers de Timbi Madina et la formule choisie (Standard, Express ou Colis). Le prix affiché avant confirmation est garanti sans surprise.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Quels moyens de paiement sont acceptés ?</span>
+              <span class="faq-chevron">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Vous pouvez payer directement en espèces à l'arrivée, ou par transfert mobile via Orange Money et MTN MoMo.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Comment devenir conducteur partenaire Timbi Moto ?</span>
+              <span class="faq-chevron">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Cliquez sur « Connexion » puis « Inscription », choisissez le rôle Conducteur et renseignez votre plaque d'immatriculation. Vous accédez immédiatement au tableau de bord Motard.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Le site fonctionne-t-il bien sur téléphone mobile ?</span>
+              <span class="faq-chevron">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Oui ! Timbi Moto est léger, rapide et optimisé pour tous les smartphones Android et iPhone, même avec une connexion mobile modeste.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -671,26 +839,56 @@
   <footer>
     <div class="container footer-grid">
       <div>
-        <a href="#top" class="logo">🏍️ Timbi <span class="accent">Moto</span></a>
-        <p class="footer-desc">Une solution numérique locale pour moderniser le transport à Timbi Madina et soutenir les jeunes conducteurs.</p>
+        <a href="#top" class="logo">
+          <span class="logo-mark">🏍️</span>
+          <span class="logo-text">Timbi<span class="accent">Moto</span></span>
+        </a>
+        <p class="footer-desc">Une solution numérique locale pour moderniser le transport à Timbi Madina et valoriser les jeunes conducteurs.</p>
       </div>
       <div class="footer-actions">
-        <a href="https://wa.me/224620000000?text=Bonjour%20Timbi%20Moto%2C%20je%20souhaite%20plus%20d%27informations." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
+        <a href="https://wa.me/224620000000?text=Bonjour%20Timbi%20Moto%2C%20je%20souhaite%20en%20savoir%20plus." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
           💬 Support WhatsApp
         </a>
-        <a href="#application" class="btn btn-outline btn-sm">Commander</a>
+        <a href="#application" class="btn btn-primary btn-sm">Commander une course</a>
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>© 2026 Timbi Moto — Projet Pilote Timbi Madina • Propulsé par Vercel &amp; Supabase.</p>
+      <p>© 2026 Timbi Moto — Projet Pilote Timbi Madina • Hébergé sur Vercel.</p>
     </div>
   </footer>
+
+  <!-- BARRE DE NAVIGATION MOBILE FIXE (TYPE APP) -->
+  <nav class="mobile-dock" aria-label="Accès rapide mobile">
+    <a href="#application" class="dock-item" data-dock-tab="passager">
+      <span>⚡</span>
+      <small>Réserver</small>
+    </a>
+    <a href="#carte-tarifs" class="dock-item">
+      <span>🗺️</span>
+      <small>Carte</small>
+    </a>
+    <a href="#application" class="dock-item" data-dock-tab="conducteur">
+      <span>🏍️</span>
+      <small>Motard</small>
+    </a>
+    <a href="#avis" class="dock-item">
+      <span>★</span>
+      <small>Avis</small>
+    </a>
+  </nav>
 
   <!-- MODALE CONNEXION / INSCRIPTION -->
   <div class="modal-overlay" id="authModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-      <button class="modal-close" id="closeAuthBtn" aria-label="Fermer">&times;</button>
-      <h3 id="authModalTitle" style="margin-bottom:14px;">Espace membre Timbi Moto</h3>
+      <button type="button" class="modal-close" id="closeAuthBtn" aria-label="Fermer">&times;</button>
+      <h3 id="authModalTitle">Espace membre Timbi Moto</h3>
+      <p class="muted modal-subtitle">Connectez-vous ou essayez un accès rapide démo en un clic.</p>
+
+      <div class="demo-login-row">
+        <button type="button" class="btn btn-outline btn-xs" id="demoPassengerBtn">👤 Démo Passager</button>
+        <button type="button" class="btn btn-outline btn-xs" id="demoDriverBtn">🏍️ Démo Conducteur</button>
+      </div>
+
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="loginTab">Connexion</button>
         <button type="button" class="tab-btn" data-tab="registerTab">Inscription</button>
@@ -734,7 +932,7 @@
           </div>
           <div class="form-group">
             <label for="regPass">Mot de passe</label>
-            <input type="password" id="regPass" placeholder="Choisir un mot de passe (min. 4 car.)" minlength="4" required />
+            <input type="password" id="regPass" placeholder="Minimum 4 caractères" minlength="4" required />
           </div>
           <button type="submit" class="btn btn-primary btn-full">Créer mon compte</button>
         </form>
@@ -745,8 +943,6 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Supabase JS SDK + script principal -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
