@@ -1,272 +1,206 @@
-// ===== OUTIL NOTIFICATION TOAST =====
-const toastEl = document.getElementById("toast");
-let toastTimer;
+// =====================================================
+// CONFIGURATION SUPABASE (À remplacer par vos clés)
+// =====================================================
+const SUPABASE_URL = 'https://zcivqrrveoabxiqghyob.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_I7xSrCfsUJYnJxQrz6zgIg_WLlIsbt-';
 
-function showToast(message) {
-  toastEl.textContent = message;
-  toastEl.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3500);
+const isConfigured =
+  SUPABASE_URL !== 'VOTRE_PROJECT_URL' &&
+  SUPABASE_ANON_KEY !== 'VOTRE_ANON_PUBLIC_KEY' &&
+  window.supabase;
+
+const supabaseClient = isConfigured
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+// =====================================================
+// GESTION UTILISATEUR (SESSION LOCALE)
+// =====================================================
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem('timbi_user') || 'null');
+  } catch {
+    return null;
+  }
 }
 
-// ===== MENU MOBILE =====
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
-menuToggle.addEventListener("click", () => navLinks.classList.toggle("open"));
+function updateNavUI() {
+  const user = getCurrentUser();
+  const openAuthBtn = document.getElementById('openAuthBtn');
+  const userArea = document.getElementById('userArea');
 
-// ===== COMPTEURS ANIMÉS (HERO) =====
-document.querySelectorAll(".counter").forEach((counter) => {
-  const target = Number(counter.dataset.target);
-  let current = 0;
-  const step = Math.max(1, Math.ceil(target / 40));
-  const timer = setInterval(() => {
-    current += step;
-    if (current >= target) {
-      counter.textContent = target;
-      clearInterval(timer);
-    } else {
-      counter.textContent = current;
-    }
-  }, 30);
+  if (user) {
+    openAuthBtn.style.display = 'none';
+    userArea.style.display = 'flex';
+    document.getElementById('userNameLabel').textContent = user.nom;
+  } else {
+    openAuthBtn.style.display = 'inline-flex';
+    userArea.style.display = 'none';
+  }
+}
+
+function showMsg(elId, text, type = 'success') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'status-msg ' + type;
+}
+
+// =====================================================
+// MODALE CONNEXION / INSCRIPTION
+// =====================================================
+const authModal = document.getElementById('authModal');
+const openAuthBtn = document.getElementById('openAuthBtn');
+const closeAuthBtn = document.getElementById('closeAuthBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+
+openAuthBtn.addEventListener('click', () => authModal.classList.add('active'));
+closeAuthBtn.addEventListener('click', () => authModal.classList.remove('active'));
+authModal.addEventListener('click', (e) => {
+  if (e.target === authModal) authModal.classList.remove('active');
 });
 
-// ===== ONGLETS PASSAGER / CONDUCTEUR =====
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabContents = document.querySelectorAll(".tab-content");
+logoutBtn.addEventListener('click', () => {
+  localStorage.removeItem('timbi_user');
+  updateNavUI();
+});
 
-tabButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    tabButtons.forEach((b) => b.classList.remove("active"));
-    tabContents.forEach((c) => c.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+// Onglets Connexion / Inscription
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
   });
 });
 
-// ===== CALCUL DYNAMIQUE DU TARIF =====
-const departEl = document.getElementById("depart");
-const destEl = document.getElementById("destination");
-const distanceAffiche = document.getElementById("distanceAffiche");
-const tarifAffiche = document.getElementById("tarifAffiche");
+// Afficher champ plaque si rôle = conducteur
+document.getElementById('regRole').addEventListener('change', (e) => {
+  document.getElementById('plaqueGroup').style.display =
+    e.target.value === 'conducteur' ? 'block' : 'none';
+});
 
-const tarifs = {
-  "Marché Central-Gare Routière": { dist: "1,8 km", prix: 5000 },
-  "Marché Central-Lycée / Collège": { dist: "2,6 km", prix: 6000 },
-  "Marché Central-Quartier Périphérique": { dist: "4,5 km", prix: 12000 },
-  "Gare Routière-Quartier Périphérique": { dist: "5,2 km", prix: 15000 },
-  "Lycée / Collège-Sous-préfecture": { dist: "2,1 km", prix: 5000 },
-};
-
-function estimerCourse() {
-  const d = departEl.value;
-  const a = destEl.value;
-  if (d === a) {
-    distanceAffiche.textContent = "0 km";
-    tarifAffiche.textContent = "Choisissez une autre destination";
-    return { dist: "0 km", prix: 0 };
-  }
-  const key1 = `${d}-${a}`;
-  const key2 = `${a}-${d}`;
-  const info = tarifs[key1] || tarifs[key2] || { dist: "3,0 km", prix: 8000 };
-  distanceAffiche.textContent = info.dist;
-  tarifAffiche.textContent = `${info.prix.toLocaleString("fr-FR")} GNF`;
-  return info;
-}
-
-departEl.addEventListener("change", estimerCourse);
-destEl.addEventListener("change", estimerCourse);
-estimerCourse();
-
-// ===== SIMULATION SUIVI DE COURSE EN TEMPS RÉEL =====
-const courseForm = document.getElementById("courseForm");
-const trackingIdle = document.getElementById("trackingIdle");
-const trackingActive = document.getElementById("trackingActive");
-const statusPill = document.getElementById("statusPill");
-const progressFill = document.getElementById("progressFill");
-const tripRoute = document.getElementById("tripRoute");
-const tripPrice = document.getElementById("tripPrice");
-const tripFee = document.getElementById("tripFee");
-const cancelCourseBtn = document.getElementById("cancelCourseBtn");
-
-let simTimers = [];
-function clearSimTimers() {
-  simTimers.forEach((t) => clearTimeout(t));
-  simTimers = [];
-}
-
-courseForm.addEventListener("submit", (e) => {
+// Soumission Inscription
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const info = estimerCourse();
-  if (info.prix === 0) {
-    showToast("Le départ et la destination doivent être différents.");
+  if (!supabaseClient) {
+    showMsg('authMsg', 'Veuillez configurer SUPABASE_URL et SUPABASE_ANON_KEY dans js/script.js.', 'error');
     return;
   }
 
-  clearSimTimers();
-  trackingIdle.classList.add("hidden");
-  trackingActive.classList.remove("hidden");
+  const nom = document.getElementById('regNom').value.trim();
+  const telephone = document.getElementById('regTel').value.trim();
+  const mot_de_passe = document.getElementById('regPass').value;
+  const role = document.getElementById('regRole').value;
+  const plaque_moto = role === 'conducteur' ? document.getElementById('regPlaque').value.trim() : null;
 
-  const fee = Math.round(info.prix * 0.1);
-  tripRoute.textContent = `${departEl.value} → ${destEl.value}`;
-  tripPrice.textContent = `${info.prix.toLocaleString("fr-FR")} GNF`;
-  tripFee.textContent = `${fee.toLocaleString("fr-FR")} GNF`;
+  const { data, error } = await supabaseClient
+    .from('users')
+    .insert([{ nom, telephone, mot_de_passe, role, plaque_moto }])
+    .select();
 
-  statusPill.textContent = "🔎 Recherche d'un taxi-motard proche...";
-  progressFill.style.width = "20%";
-  showToast("Demande envoyée aux motards de Timbi Madina !");
-
-  simTimers.push(setTimeout(() => {
-    statusPill.textContent = "✅ Conducteur trouvé : en route vers vous";
-    progressFill.style.width = "55%";
-  }, 1800));
-
-  simTimers.push(setTimeout(() => {
-    statusPill.textContent = "🏍️ Course en cours vers " + destEl.value;
-    progressFill.style.width = "85%";
-  }, 4200));
-
-  simTimers.push(setTimeout(() => {
-    statusPill.textContent = "🏁 Arrivé à destination — Merci d'avoir choisi Timbi Moto !";
-    progressFill.style.width = "100%";
-  }, 6800));
-});
-
-cancelCourseBtn.addEventListener("click", () => {
-  clearSimTimers();
-  trackingActive.classList.add("hidden");
-  trackingIdle.classList.remove("hidden");
-  progressFill.style.width = "10%";
-  showToast("Simulation réinitialisée.");
-});
-
-// ===== ESPACE CONDUCTEUR =====
-let isOnline = true;
-let ridesToday = 4;
-let earningsToday = 22500;
-
-const driverStatusText = document.getElementById("driverStatusText");
-const toggleOnlineBtn = document.getElementById("toggleOnlineBtn");
-const kpiRides = document.getElementById("kpiRides");
-const kpiEarnings = document.getElementById("kpiEarnings");
-const requestsList = document.getElementById("requestsList");
-const simulateBonusBtn = document.getElementById("simulateBonusBtn");
-
-let pendingRequests = [
-  { id: 1, route: "Marché Central → Lycée", price: 6000, client: "Mariama S." },
-  { id: 2, route: "Gare Routière → Sous-préfecture", price: 8000, client: "Ibrahima B." },
-];
-
-function renderRequests() {
-  requestsList.innerHTML = "";
-  if (!isOnline) {
-    requestsList.innerHTML = `<p class="muted">Passez en ligne pour recevoir des courses.</p>`;
+  if (error) {
+    showMsg('authMsg', 'Erreur inscription : ' + error.message, 'error');
     return;
   }
-  if (pendingRequests.length === 0) {
-    requestsList.innerHTML = `<p class="muted">Aucune demande en attente pour le moment.</p>`;
+
+  localStorage.setItem('timbi_user', JSON.stringify(data[0]));
+  showMsg('authMsg', 'Inscription réussie ! Bienvenue ' + nom + '.', 'success');
+  updateNavUI();
+  setTimeout(() => authModal.classList.remove('active'), 1000);
+});
+
+// Soumission Connexion
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!supabaseClient) {
+    showMsg('authMsg', 'Veuillez configurer SUPABASE_URL et SUPABASE_ANON_KEY dans js/script.js.', 'error');
     return;
   }
-  pendingRequests.forEach((req) => {
-    const net = Math.round(req.price * 0.9);
-    const div = document.createElement("div");
-    div.className = "request-item";
-    div.innerHTML = `
-      <div>
-        <strong>${req.route}</strong>
-        <small>Client : ${req.client} • Net conducteur : ${net.toLocaleString("fr-FR")} GNF</small>
-      </div>
-      <button class="btn btn-primary btn-sm">Accepter</button>
-    `;
-    div.querySelector("button").addEventListener("click", () => {
-      ridesToday += 1;
-      earningsToday += net;
-      kpiRides.textContent = ridesToday;
-      kpiEarnings.textContent = `${earningsToday.toLocaleString("fr-FR")} GNF`;
-      pendingRequests = pendingRequests.filter((r) => r.id !== req.id);
-      renderRequests();
-      showToast(`Course acceptée ! +${net.toLocaleString("fr-FR")} GNF ajoutés.`);
-    });
-    requestsList.appendChild(div);
-  });
+
+  const telephone = document.getElementById('logTel').value.trim();
+  const mot_de_passe = document.getElementById('logPass').value;
+
+  const { data, error } = await supabaseClient
+    .from('users')
+    .select('*')
+    .eq('telephone', telephone)
+    .eq('mot_de_passe', mot_de_passe)
+    .single();
+
+  if (error || !data) {
+    showMsg('authMsg', 'Numéro ou mot de passe incorrect.', 'error');
+    return;
+  }
+
+  localStorage.setItem('timbi_user', JSON.stringify(data));
+  showMsg('authMsg', 'Connexion réussie ! Bienvenue ' + data.nom + '.', 'success');
+  updateNavUI();
+  setTimeout(() => authModal.classList.remove('active'), 900);
+});
+
+// =====================================================
+// COMMANDE DE COURSE
+// =====================================================
+const departSelect = document.getElementById('depart');
+const destSelect = document.getElementById('destination');
+const priceDisplay = document.getElementById('priceDisplay');
+
+function updatePrice() {
+  const d1 = departSelect.value;
+  const d2 = destSelect.value;
+  let prix = 5000;
+  if (d1 && d2 && d1 !== d2) {
+    prix = 5000 + Math.abs(d1.length - d2.length) * 1000;
+  }
+  priceDisplay.textContent = prix.toLocaleString('fr-FR') + ' GNF';
+  return prix;
 }
 
-toggleOnlineBtn.addEventListener("click", () => {
-  isOnline = !isOnline;
-  driverStatusText.textContent = isOnline ? "En ligne" : "Hors ligne";
-  driverStatusText.className = isOnline ? "text-green" : "text-danger";
-  toggleOnlineBtn.textContent = isOnline ? "Passer hors ligne" : "Passer en ligne";
-  renderRequests();
-});
+departSelect.addEventListener('change', updatePrice);
+destSelect.addEventListener('change', updatePrice);
 
-simulateBonusBtn.addEventListener("click", () => {
-  const newId = Date.now();
-  pendingRequests.unshift({
-    id: newId,
-    route: "Centre de Santé → Quartier Périphérique",
-    price: 12000,
-    client: "Ousmane D.",
-  });
-  renderRequests();
-  showToast("Nouvelle demande de course reçue !");
-});
-
-renderRequests();
-
-// ===== SYSTÈME D'AVIS =====
-const starPicker = document.querySelectorAll("#starPicker span");
-let selectedRating = 5;
-
-starPicker.forEach((star) => {
-  star.addEventListener("click", () => {
-    selectedRating = Number(star.dataset.value);
-    starPicker.forEach((s) => {
-      s.classList.toggle("selected", Number(s.dataset.value) <= selectedRating);
-    });
-  });
-});
-
-const reviewsList = document.getElementById("reviewsList");
-const reviewForm = document.getElementById("reviewForm");
-
-const reviews = [
-  { name: "Fatoumata S.", rating: 5, comment: "Très rapide pour aller au marché le matin, tarif connu d'avance." },
-  { name: "Thierno B.", rating: 4, comment: "Conducteur poli et casque fourni. Excellente initiative pour Timbi !" },
-];
-
-function renderReviews() {
-  reviewsList.innerHTML = "";
-  reviews.forEach((r) => {
-    const div = document.createElement("div");
-    div.className = "review-item";
-    div.innerHTML = `
-      <strong><span>${r.name}</span><span class="stars">${"★".repeat(r.rating)}</span></strong>
-      <p>${r.comment}</p>
-    `;
-    reviewsList.appendChild(div);
-  });
-}
-
-reviewForm.addEventListener("submit", (e) => {
+document.getElementById('bookingForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = document.getElementById("reviewerName").value.trim();
-  const comment = document.getElementById("reviewComment").value.trim();
-  if (!name || !comment) return;
-  reviews.unshift({ name, rating: selectedRating, comment });
-  renderReviews();
-  reviewForm.reset();
-  showToast("Merci pour votre avis !");
+  const depart = departSelect.value;
+  const destination = destSelect.value;
+  const telephone_client = document.getElementById('telClient').value.trim();
+  const prix = updatePrice();
+  const commission = Math.round(prix * 0.1);
+
+  if (depart === destination) {
+    showMsg('bookingMsg', 'Le départ et la destination doivent être différents.', 'error');
+    return;
+  }
+
+  if (!supabaseClient) {
+    showMsg('bookingMsg', 'Course simulée (configurez Supabase dans js/script.js pour enregistrer en base).', 'error');
+    return;
+  }
+
+  const user = getCurrentUser();
+  const { error } = await supabaseClient
+    .from('courses')
+    .insert([{
+      passager_id: user ? user.id : null,
+      depart,
+      destination,
+      telephone_client,
+      prix,
+      commission
+    }]);
+
+  if (error) {
+    showMsg('bookingMsg', 'Erreur commande : ' + error.message, 'error');
+    return;
+  }
+
+  showMsg('bookingMsg', `Course commandée (${depart} → ${destination}, ${prix} GNF) !`, 'success');
+  e.target.reset();
+  updatePrice();
 });
 
-renderReviews();
-
-// ===== MODALE CONNEXION =====
-const authModal = document.getElementById("authModal");
-document.getElementById("openAuthBtn").addEventListener("click", () => authModal.classList.remove("hidden"));
-document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.add("hidden"));
-document.getElementById("authForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const role = document.getElementById("authRole").value;
-  document.getElementById("authFeedback").textContent =
-    `Connexion simulée en tant que ${role} (prêt pour le backend PHP).`;
-  showToast(`Bienvenue (${role}) !`);
-});
+// Init
+updateNavUI();
+updatePrice();
